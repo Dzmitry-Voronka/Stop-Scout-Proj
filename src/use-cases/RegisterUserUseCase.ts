@@ -1,4 +1,5 @@
 import { User } from '../domain/entities/User';
+import { DuplicateUsernameError } from '../domain/errors/DuplicateUsernameError';
 import { IAuthRepository } from '../domain/repositories/IAuthRepository';
 import { IIdGenerator } from '../domain/repositories/IIdGenerator';
 import { IPasswordHasher } from '../domain/repositories/IPasswordHasher';
@@ -32,7 +33,15 @@ export class RegisterUserUseCase {
       username: trimmedUsername,
       passwordHash: await this.passwordHasher.hash(password),
     });
-    await this.authRepository.createUser(user);
+    try {
+      await this.authRepository.createUser(user);
+    } catch (error) {
+      // Two registrations can pass the check above at the same moment; the database rejects the second.
+      if (error instanceof DuplicateUsernameError) {
+        throw new AuthError(USERNAME_TAKEN_MESSAGE);
+      }
+      throw error;
+    }
     return user;
   }
 }

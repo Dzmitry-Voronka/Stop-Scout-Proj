@@ -1,4 +1,5 @@
 import { User } from '../domain/entities/User';
+import { DuplicateUsernameError } from '../domain/errors/DuplicateUsernameError';
 import { IAuthRepository } from '../domain/repositories/IAuthRepository';
 import { IIdGenerator } from '../domain/repositories/IIdGenerator';
 import { IPasswordHasher } from '../domain/repositories/IPasswordHasher';
@@ -76,6 +77,25 @@ describe('RegisterUserUseCase', () => {
 
       await expect(result).rejects.toThrow('już istnieje');
       expect(repository.createUser).not.toHaveBeenCalled();
+    });
+
+    it('reports a username taken in the meantime (race) with the same message', async () => {
+      const repository = authRepositoryWith();
+      (repository.createUser as jest.Mock).mockRejectedValue(new DuplicateUsernameError());
+
+      const result = useCaseWith(repository).execute('dzmitry', 'secret');
+
+      await expect(result).rejects.toBeInstanceOf(AuthError);
+      await expect(result).rejects.toThrow('już istnieje');
+    });
+
+    it('does not hide other storage errors', async () => {
+      const repository = authRepositoryWith();
+      (repository.createUser as jest.Mock).mockRejectedValue(new Error('disk full'));
+
+      await expect(useCaseWith(repository).execute('dzmitry', 'secret')).rejects.toThrow(
+        'disk full',
+      );
     });
 
     it('looks the username up trimmed', async () => {
