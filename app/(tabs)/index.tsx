@@ -7,7 +7,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { Departure } from '@/src/domain/entities/Departure';
 import { container } from '@/src/di/container';
 
-// Dworzec Główny, the example stop from the handout. A stop picker comes in a later stage.
+// Stop 2072 (Wyspiańskiego), the example stop from the handout. A stop picker comes in a later stage.
 const DEFAULT_STOP_ID = '2072';
 
 const LOADING_MESSAGE = 'Ładowanie odjazdów…';
