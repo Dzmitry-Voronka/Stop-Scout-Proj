@@ -65,6 +65,36 @@ describe('ZtmApiMapper', () => {
       expect(stop.stopDesc).toBe('Description');
     });
 
+    it('keeps the post number of the stop', () => {
+      expect(ZtmApiMapper.toStop(stopDto({ stopCode: '07' })).stopCode).toBe('07');
+    });
+
+    it.each([null, undefined, '', '  '])('has no post number for %p', (stopCode) => {
+      expect(ZtmApiMapper.toStop(stopDto({ stopCode })).stopCode).toBeUndefined();
+    });
+
+    it('does not lose the whole stop when the post number is not a string', () => {
+      const stop = ZtmApiMapper.toStop(stopDto({ stopCode: 7 as unknown as string }));
+
+      expect(stop.stopId).toBe(2072);
+      expect(stop.stopCode).toBeUndefined();
+    });
+
+    it.each([
+      ['BUS', 'bus'],
+      ['TRAM', 'tram'],
+      ['BUS_TRAM', 'bus-and-tram'],
+    ])('maps the stop type %p to %p', (type, expected) => {
+      expect(ZtmApiMapper.toStop(stopDto({ type })).vehicleType).toBe(expected);
+    });
+
+    it.each(['UNKNOWN', 'TROLLEYBUS', 'constructor', '', null, undefined])(
+      'has no vehicle type for %p',
+      (type) => {
+        expect(ZtmApiMapper.toStop(stopDto({ type })).vehicleType).toBeUndefined();
+      },
+    );
+
     it('rejects coordinates outside the valid range', () => {
       expect(() => ZtmApiMapper.toStop(stopDto({ stopLat: 123 }))).toThrow('Latitude');
     });

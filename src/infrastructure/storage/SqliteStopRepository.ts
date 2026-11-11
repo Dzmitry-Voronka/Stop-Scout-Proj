@@ -7,28 +7,36 @@ import { getDatabase } from './SqliteDatabase';
 
 // Every statement uses ? placeholders: values are passed separately and never glued into the SQL.
 const SELECT_STOPS = `
-  SELECT stopId, stopName, stopDesc, stopLat, stopLon
+  SELECT stopId, stopName, stopDesc, stopCode, stopType, stopLat, stopLon
   FROM stops
   ORDER BY stopName
 `;
 const INSERT_STOP = `
-  INSERT OR REPLACE INTO stops (stopId, stopName, stopDesc, stopLat, stopLon)
-  VALUES (?, ?, ?, ?, ?)
+  INSERT OR REPLACE INTO stops (stopId, stopName, stopDesc, stopCode, stopType, stopLat, stopLon)
+  VALUES (?, ?, ?, ?, ?, ?, ?)
 `;
 const SELECT_FAVORITES = `
-  SELECT stopId, stopName, stopDesc, stopLat, stopLon
+  SELECT stopId, stopName, stopDesc, stopCode, stopType, stopLat, stopLon
   FROM favorites
   WHERE userId = ?
   ORDER BY stopName
 `;
 const INSERT_FAVORITE = `
-  INSERT OR REPLACE INTO favorites (userId, stopId, stopName, stopDesc, stopLat, stopLon)
-  VALUES (?, ?, ?, ?, ?, ?)
+  INSERT OR REPLACE INTO favorites (userId, stopId, stopName, stopDesc, stopCode, stopType, stopLat, stopLon)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 `;
 const DELETE_FAVORITE = 'DELETE FROM favorites WHERE userId = ? AND stopId = ?';
 
 function stopParams(row: SqliteStopRowDto): SqlParam[] {
-  return [row.stopId, row.stopName, row.stopDesc, row.stopLat, row.stopLon];
+  return [
+    row.stopId,
+    row.stopName,
+    row.stopDesc,
+    row.stopCode,
+    row.stopType,
+    row.stopLat,
+    row.stopLon,
+  ];
 }
 
 export class SqliteStopRepository implements IStopRepository {
@@ -60,14 +68,7 @@ export class SqliteStopRepository implements IStopRepository {
   async saveFavorite(userId: string, stop: Stop): Promise<void> {
     const database = await this.openDatabase();
     const row = SqliteStopMapper.toRow(stop);
-    await database.runAsync(INSERT_FAVORITE, [
-      userId,
-      row.stopId,
-      row.stopName,
-      row.stopDesc,
-      row.stopLat,
-      row.stopLon,
-    ]);
+    await database.runAsync(INSERT_FAVORITE, [userId, ...stopParams(row)]);
   }
 
   async removeFavorite(userId: string, stopId: number): Promise<void> {

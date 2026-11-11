@@ -25,8 +25,8 @@ describe('account and favorites flow', () => {
     return Stop.create({ stopId, stopName, coordinates: Coordinates.create(54.35, 18.64) });
   }
 
-  beforeEach(() => {
-    database = createTestDatabase();
+  beforeEach(async () => {
+    database = await createTestDatabase();
     const authRepository = new SqliteAuthRepository(async () => database);
     stopRepository = new SqliteStopRepository(async () => database);
     const hasher = new BcryptPasswordHasher();

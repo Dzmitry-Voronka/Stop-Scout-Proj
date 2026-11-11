@@ -9,8 +9,8 @@ describe('SqliteAuthRepository', () => {
   let database: SqlDatabase;
   let repository: SqliteAuthRepository;
 
-  beforeEach(() => {
-    database = createTestDatabase();
+  beforeEach(async () => {
+    database = await createTestDatabase();
     repository = new SqliteAuthRepository(async () => database);
   });
 

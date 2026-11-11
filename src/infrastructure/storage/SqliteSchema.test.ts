@@ -6,8 +6,8 @@ import { SCHEMA_SQL } from './SqliteSchema';
 describe('SCHEMA_SQL', () => {
   let database: SqlDatabase;
 
-  beforeEach(() => {
-    database = createTestDatabase();
+  beforeEach(async () => {
+    database = await createTestDatabase();
   });
 
   async function insertUser(id: string, username: string): Promise<void> {

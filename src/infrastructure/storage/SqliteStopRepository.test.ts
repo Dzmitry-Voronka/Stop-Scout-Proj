@@ -1,15 +1,23 @@
-import { Stop } from '../../domain/entities/Stop';
+import { Stop, StopVehicleType } from '../../domain/entities/Stop';
 import { Coordinates } from '../../domain/value-objects/Coordinates';
 import { SqlDatabase } from './SqlDatabase';
 import { createTestDatabase } from './createTestDatabase';
 import { SqliteStopRepository } from './SqliteStopRepository';
 
 // These tests run our real SQL on a real SQLite engine (Node's, in memory), not on a mock.
-function stop(stopId: number, stopName: string, stopDesc?: string): Stop {
+function stop(
+  stopId: number,
+  stopName: string,
+  stopDesc?: string,
+  stopCode?: string,
+  vehicleType?: StopVehicleType,
+): Stop {
   return Stop.create({
     stopId,
     stopName,
     stopDesc,
+    stopCode,
+    vehicleType,
     coordinates: Coordinates.create(54.35 + stopId / 1000, 18.64),
   });
 }
@@ -19,7 +27,7 @@ describe('SqliteStopRepository', () => {
   let repository: SqliteStopRepository;
 
   beforeEach(async () => {
-    database = createTestDatabase();
+    database = await createTestDatabase();
     repository = new SqliteStopRepository(async () => database);
     await database.runAsync('INSERT INTO users (id, username, passwordHash) VALUES (?, ?, ?)', [
       'u-1',
@@ -53,6 +61,35 @@ describe('SqliteStopRepository', () => {
       await repository.saveStops([stop(1, 'No description')]);
 
       expect((await repository.getAllStops())[0].stopDesc).toBeUndefined();
+    });
+
+    it('keeps the post number and the vehicle type of a stop', async () => {
+      await repository.saveStops([stop(1, 'Dworzec Główny', undefined, '07', 'bus-and-tram')]);
+
+      const [saved] = await repository.getAllStops();
+
+      expect(saved.stopCode).toBe('07');
+      expect(saved.vehicleType).toBe('bus-and-tram');
+    });
+
+    it('keeps a stop without a post number and a vehicle type that way', async () => {
+      await repository.saveStops([stop(1, 'Plain')]);
+
+      const [saved] = await repository.getAllStops();
+
+      expect(saved.stopCode).toBeUndefined();
+      expect(saved.vehicleType).toBeUndefined();
+    });
+
+    it('keeps the posts of one stop name apart', async () => {
+      await repository.saveStops([
+        stop(1013, 'Dworzec Główny', undefined, '18', 'bus'),
+        stop(1014, 'Dworzec Główny', undefined, '05', 'bus'),
+      ]);
+
+      const stops = await repository.getAllStops();
+
+      expect(stops.map((s) => s.stopCode).sort()).toEqual(['05', '18']);
     });
 
     it('returns the stops sorted by name', async () => {
@@ -119,6 +156,15 @@ describe('SqliteStopRepository', () => {
       expect(favorite.stopName).toBe('Wyspiańskiego');
       expect(favorite.stopDesc).toBe('Wyspiańskiego 02');
       expect(favorite.coordinates.equals(Coordinates.create(54.35 + 2.072, 18.64))).toBe(true);
+    });
+
+    it('keeps the post number and the vehicle type of a favorite', async () => {
+      await repository.saveFavorite('u-1', stop(5, 'Oliwa', undefined, '03', 'tram'));
+
+      const [favorite] = await repository.getFavorites('u-1');
+
+      expect(favorite.stopCode).toBe('03');
+      expect(favorite.vehicleType).toBe('tram');
     });
 
     it('keeps the favorites of each user apart', async () => {

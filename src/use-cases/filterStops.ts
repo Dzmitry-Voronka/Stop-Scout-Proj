@@ -18,15 +18,18 @@ function toSearchText(text: string): string {
     .replace(/ł/g, 'l');
 }
 
-// Keeps the stops whose name or description contains the query. An empty query keeps every stop.
+// Keeps the stops that match every word of the query, in any order. A word can match the name, the
+// description or the post number, so "dworzec 07" finds post 07 of "Dworzec Główny".
+// An empty query keeps every stop.
 export function filterStops(stops: Stop[], query: string): Stop[] {
-  const needle = toSearchText(query.trim());
-  if (needle === '') {
+  const words = toSearchText(query)
+    .split(/\s+/)
+    .filter((word) => word !== '');
+  if (words.length === 0) {
     return stops;
   }
-  return stops.filter(
-    (stop) =>
-      toSearchText(stop.stopName).includes(needle) ||
-      (stop.stopDesc !== undefined && toSearchText(stop.stopDesc).includes(needle)),
-  );
+  return stops.filter((stop) => {
+    const searchable = toSearchText([stop.stopName, stop.stopDesc, stop.stopCode].join(' '));
+    return words.every((word) => searchable.includes(word));
+  });
 }

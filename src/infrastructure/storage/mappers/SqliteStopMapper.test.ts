@@ -6,6 +6,8 @@ function row(overrides: Partial<SqliteStopRowDto> = {}): SqliteStopRowDto {
     stopId: 2072,
     stopName: 'Wyspiańskiego',
     stopDesc: 'Wyspiańskiego 02',
+    stopCode: '02',
+    stopType: 'tram',
     stopLat: 54.37641,
     stopLon: 18.62351,
     ...overrides,
@@ -28,6 +30,34 @@ describe('SqliteStopMapper', () => {
       expect(SqliteStopMapper.toStop(row({ stopDesc: null })).stopDesc).toBeUndefined();
     });
 
+    it('maps the post number and the vehicle type', () => {
+      const stop = SqliteStopMapper.toStop(row());
+
+      expect(stop.stopCode).toBe('02');
+      expect(stop.vehicleType).toBe('tram');
+    });
+
+    it('turns NULL into "no post number" and "no vehicle type"', () => {
+      const stop = SqliteStopMapper.toStop(row({ stopCode: null, stopType: null }));
+
+      expect(stop.stopCode).toBeUndefined();
+      expect(stop.vehicleType).toBeUndefined();
+    });
+
+    it.each(['bus', 'tram', 'bus-and-tram'])(
+      'understands the stored vehicle type %p',
+      (stopType) => {
+        expect(SqliteStopMapper.toStop(row({ stopType })).vehicleType).toBe(stopType);
+      },
+    );
+
+    it.each(['trolleybus', '', 'constructor'])(
+      'ignores a stored vehicle type that is %p',
+      (stopType) => {
+        expect(SqliteStopMapper.toStop(row({ stopType })).vehicleType).toBeUndefined();
+      },
+    );
+
     it('rejects a row with impossible coordinates', () => {
       expect(() => SqliteStopMapper.toStop(row({ stopLat: 999 }))).toThrow('Latitude');
     });
@@ -38,6 +68,15 @@ describe('SqliteStopMapper', () => {
       const stop = SqliteStopMapper.toStop(row({ stopDesc: null }));
 
       expect(SqliteStopMapper.toRow(stop).stopDesc).toBeNull();
+    });
+
+    it('writes NULL for a missing post number and vehicle type', () => {
+      const stop = SqliteStopMapper.toStop(row({ stopCode: null, stopType: null }));
+
+      const written = SqliteStopMapper.toRow(stop);
+
+      expect(written.stopCode).toBeNull();
+      expect(written.stopType).toBeNull();
     });
 
     it('gives back the same row it was built from', () => {

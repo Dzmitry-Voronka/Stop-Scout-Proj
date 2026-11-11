@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 
+import { stopTitle } from '@/components/describeStop';
 import { Stop } from '@/src/domain/entities/Stop';
 import { useStore } from '@/src/store/useStore';
 
@@ -14,7 +15,7 @@ export function useStopActions() {
     (stop: Stop) =>
       router.push({
         pathname: '/stop/[stopId]',
-        params: { stopId: String(stop.stopId), name: stop.stopName },
+        params: { stopId: String(stop.stopId), name: stopTitle(stop) },
       }),
     [router],
   );

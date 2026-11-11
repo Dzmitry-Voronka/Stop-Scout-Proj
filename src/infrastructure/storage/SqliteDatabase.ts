@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { SqlDatabase } from './SqlDatabase';
+import { migrateDatabase } from './SqliteMigrations';
 import { SCHEMA_SQL } from './SqliteSchema';
 
 const DATABASE_NAME = 'stopscout.db';
@@ -11,6 +12,7 @@ let databasePromise: Promise<SqlDatabase> | null = null;
 async function openAndSetUp(): Promise<SqlDatabase> {
   const database = await SQLite.openDatabaseAsync(DATABASE_NAME);
   await database.execAsync(SCHEMA_SQL);
+  await migrateDatabase(database);
   return database;
 }
 

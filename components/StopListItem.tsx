@@ -4,6 +4,7 @@ import { SymbolView } from 'expo-symbols';
 
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import { describeStop } from '@/components/describeStop';
 import { Stop } from '@/src/domain/entities/Stop';
 
 // Fixed height, so the list can jump to any position without measuring every row.
@@ -26,6 +27,7 @@ function StopListItem({
   onToggleFavorite,
 }: StopListItemProps) {
   const colors = Colors[useColorScheme()];
+  const description = describeStop(stop);
   const favoriteLabel = isFavorite
     ? `Usuń przystanek ${stop.stopName} z ulubionych`
     : `Dodaj przystanek ${stop.stopName} do ulubionych`;
@@ -36,16 +38,14 @@ function StopListItem({
         style={styles.main}
         onPress={() => onPress(stop)}
         accessibilityRole="button"
-        accessibilityLabel={`Odjazdy z przystanku ${stop.stopName}`}
+        accessibilityLabel={`Odjazdy z przystanku ${stop.stopName}, ${description}`}
       >
         <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
           {stop.stopName}
         </Text>
-        {stop.stopDesc !== undefined && stop.stopDesc !== stop.stopName ? (
-          <Text style={[styles.desc, { color: colors.textSecondary }]} numberOfLines={1}>
-            {stop.stopDesc}
-          </Text>
-        ) : null}
+        <Text style={[styles.desc, { color: colors.textSecondary }]} numberOfLines={1}>
+          {description}
+        </Text>
       </Pressable>
       {canFavorite ? (
         <Pressable

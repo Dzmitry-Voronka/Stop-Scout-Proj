@@ -2,12 +2,13 @@
 /// <reference types="node" />
 import { DatabaseSync } from 'node:sqlite';
 import { SqlDatabase, SqlParam } from './SqlDatabase';
+import { migrateDatabase } from './SqliteMigrations';
 import { SCHEMA_SQL } from './SqliteSchema';
 
 // Test helper only (never imported by the app). It runs our real SQL and schema on Node's built-in
 // SQLite engine, in memory. It proves the SQL is correct; it does not prove the phone's native
 // SQLite behaves the same, which is checked on the device.
-export function createTestDatabase(): SqlDatabase {
+function openEngine(): SqlDatabase {
   // Foreign keys start off, like in the phone's SQLite, so only our schema can turn them on.
   const database = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
   database.exec(SCHEMA_SQL);
@@ -32,4 +33,16 @@ export function createTestDatabase(): SqlDatabase {
       }
     },
   };
+}
+
+// The database as the app opens it: the first schema, then every migration.
+export async function createTestDatabase(): Promise<SqlDatabase> {
+  const database = openEngine();
+  await migrateDatabase(database);
+  return database;
+}
+
+// The database as it is on a phone that ran the first app version: the first schema, no migration.
+export function createLegacyTestDatabase(): SqlDatabase {
+  return openEngine();
 }

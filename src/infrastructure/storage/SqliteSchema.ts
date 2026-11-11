@@ -31,3 +31,27 @@ export const SCHEMA_SQL = `
     FOREIGN KEY (userId) REFERENCES users (id) ON DELETE CASCADE
   );
 `;
+
+export interface Migration {
+  version: number;
+  sql: string;
+}
+
+// The schema above is version 1: what the first app version created on the phones. SQLite reports
+// version 0 for it, because nothing has been recorded yet. Every later change is a migration here,
+// applied once, in order, when the database's version is lower than the migration's.
+export const MIGRATIONS: Migration[] = [
+  {
+    version: 2,
+    // Post number and vehicle type, so the many posts of one stop name can be told apart.
+    // The cached stops lack this data, so the cache is emptied and the list downloads once more.
+    // Favorites are kept: they only get empty new columns.
+    sql: `
+      ALTER TABLE stops ADD COLUMN stopCode TEXT;
+      ALTER TABLE stops ADD COLUMN stopType TEXT;
+      ALTER TABLE favorites ADD COLUMN stopCode TEXT;
+      ALTER TABLE favorites ADD COLUMN stopType TEXT;
+      DELETE FROM stops;
+    `,
+  },
+];

@@ -28,6 +28,28 @@ describe('Stop', () => {
     it('works without a description', () => {
       expect(Stop.create(validProps()).stopDesc).toBeUndefined();
     });
+
+    it('keeps the post number and the vehicle type', () => {
+      const stop = Stop.create(validProps({ stopCode: '07', vehicleType: 'tram' }));
+
+      expect(stop.stopCode).toBe('07');
+      expect(stop.vehicleType).toBe('tram');
+    });
+
+    it('trims the post number', () => {
+      expect(Stop.create(validProps({ stopCode: ' 07 ' })).stopCode).toBe('07');
+    });
+
+    it.each(['', '   '])('treats a blank post number %p as no post number', (stopCode) => {
+      expect(Stop.create(validProps({ stopCode })).stopCode).toBeUndefined();
+    });
+
+    it('works without a post number and a vehicle type', () => {
+      const stop = Stop.create(validProps());
+
+      expect(stop.stopCode).toBeUndefined();
+      expect(stop.vehicleType).toBeUndefined();
+    });
   });
 
   describe('invalid id', () => {
