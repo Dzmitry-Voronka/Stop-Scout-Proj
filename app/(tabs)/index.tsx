@@ -1,5 +1,4 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import Colors from '@/constants/Colors';
@@ -8,6 +7,7 @@ import StatusMessage from '@/components/StatusMessage';
 import StopListItem, { STOP_ROW_HEIGHT } from '@/components/StopListItem';
 import { loadErrorMessage } from '@/components/loadErrorMessage';
 import { useColorScheme } from '@/components/useColorScheme';
+import { useStopActions } from '@/components/useStopActions';
 import { Stop } from '@/src/domain/entities/Stop';
 import { container } from '@/src/di/container';
 import { useStore } from '@/src/store/useStore';
@@ -26,7 +26,6 @@ const NO_STOPS: Stop[] = [];
 
 export default function StopsScreen() {
   const colors = Colors[useColorScheme()];
-  const router = useRouter();
   const [state, setState] = useState<ScreenState>({ status: 'loading' });
   const [query, setQuery] = useState('');
   // Changing this number runs the effect again, which is how "try again" reloads the list.
@@ -34,7 +33,6 @@ export default function StopsScreen() {
 
   // Small slices of the store: the screen re-renders only when one of these changes.
   const user = useStore((store) => store.user);
-  const favoriteStops = useStore((store) => store.favoriteStops);
   const favoritesError = useStore((store) => store.favoritesError);
   const clearFavoritesError = useStore((store) => store.clearFavoritesError);
 
@@ -59,29 +57,7 @@ export default function StopsScreen() {
 
   const stops = state.status === 'ready' ? state.stops : NO_STOPS;
   const visibleStops = useMemo(() => filterStops(stops, query), [stops, query]);
-  const favoriteIds = useMemo(() => new Set(favoriteStops.map((s) => s.stopId)), [favoriteStops]);
-
-  const openStop = useCallback(
-    (stop: Stop) =>
-      router.push({
-        pathname: '/stop/[stopId]',
-        params: { stopId: String(stop.stopId), name: stop.stopName },
-      }),
-    [router],
-  );
-
-  const toggleFavorite = useCallback(
-    (stop: Stop) => {
-      const store = useStore.getState();
-      // The store updates the list at once and saves in the background (Optimistic UI).
-      if (favoriteIds.has(stop.stopId)) {
-        void store.removeFavoriteOptimistic(stop.stopId);
-      } else {
-        void store.addFavoriteOptimistic(stop);
-      }
-    },
-    [favoriteIds],
-  );
+  const { favoriteIds, openStop, toggleFavorite } = useStopActions();
 
   const retry = () => {
     setState({ status: 'loading' });
