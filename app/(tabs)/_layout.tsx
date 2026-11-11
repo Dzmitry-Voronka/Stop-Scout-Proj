@@ -12,7 +12,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Odjazdy',
+          title: 'Przystanki',
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{ ios: 'bus', android: 'directions_bus', web: 'directions_bus' }}

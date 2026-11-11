@@ -15,6 +15,7 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="stop/[stopId]" options={{ title: 'Odjazdy' }} />
       </Stack>
       {/* "auto": light clock on a dark screen and the other way round, so it is always readable. */}
       <StatusBar style="auto" />
