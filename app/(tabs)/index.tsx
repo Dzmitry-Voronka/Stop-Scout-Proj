@@ -3,20 +3,23 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from '
 
 import Colors from '@/constants/Colors';
 import DepartureCard from '@/components/DepartureCard';
+import { loadErrorMessage } from '@/components/loadErrorMessage';
 import { useColorScheme } from '@/components/useColorScheme';
 import { Departure } from '@/src/domain/entities/Departure';
 import { container } from '@/src/di/container';
 
-// Stop 2072 (Wyspiańskiego), the example stop from the handout. A stop picker comes in a later stage.
-const DEFAULT_STOP_ID = '2072';
+// Stop 2072 (Wyspiańskiego), the handout's example stop. A stop picker comes later.
+const DEFAULT_STOP_ID = 2072;
 
 const LOADING_MESSAGE = 'Ładowanie odjazdów…';
 const EMPTY_MESSAGE = 'Brak odjazdów z tego przystanku.';
-const ERROR_MESSAGE = 'Nie udało się pobrać odjazdów.';
+const FALLBACK_ERROR_MESSAGE = 'Nie udało się pobrać odjazdów.';
 const RETRY_LABEL = 'Spróbuj ponownie';
 
 type ScreenState =
-  { status: 'loading' } | { status: 'error' } | { status: 'ready'; departures: Departure[] };
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; departures: Departure[] };
 
 export default function DeparturesScreen() {
   const colors = Colors[useColorScheme()];
@@ -28,14 +31,16 @@ export default function DeparturesScreen() {
   useEffect(() => {
     // If the screen closes before the answer arrives, the late answer is ignored.
     let cancelled = false;
-    container.getDeparturesUseCase
+    container.liveDeparturesUseCase
       .execute(DEFAULT_STOP_ID)
       .then((departures) => {
         if (!cancelled) setState({ status: 'ready', departures });
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         // Our own message is shown; the raw error text is never put on the screen.
-        if (!cancelled) setState({ status: 'error' });
+        if (!cancelled) {
+          setState({ status: 'error', message: loadErrorMessage(error, FALLBACK_ERROR_MESSAGE) });
+        }
       });
     return () => {
       cancelled = true;
@@ -59,7 +64,7 @@ export default function DeparturesScreen() {
   if (state.status === 'error') {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <Text style={[styles.message, { color: colors.text }]}>{ERROR_MESSAGE}</Text>
+        <Text style={[styles.message, { color: colors.text }]}>{state.message}</Text>
         <Pressable
           style={[styles.retry, { backgroundColor: colors.accent }]}
           onPress={retry}
