@@ -81,6 +81,9 @@ export default function StopDeparturesScreen() {
       <FlatList
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={styles.list}
+        // The list appears only after the data has loaded. iOS then does not move it below the
+        // translucent header on its own, so the first card would stay hidden under the title.
+        contentInsetAdjustmentBehavior="automatic"
         data={state.departures}
         keyExtractor={(departure) => departure.id}
         renderItem={({ item }) => <DepartureCard departure={item} />}
