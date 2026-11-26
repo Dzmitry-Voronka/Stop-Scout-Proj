@@ -1,4 +1,5 @@
 import { ZtmApiClient } from '../../infrastructure/api/ZtmApiClient';
+import { ExpoLocationService } from '../../infrastructure/location/ExpoLocationService';
 import { BcryptPasswordHasher } from '../../infrastructure/security/BcryptPasswordHasher';
 import { ExpoCryptoIdGenerator } from '../../infrastructure/security/ExpoCryptoIdGenerator';
 import { SqliteAuthRepository } from '../../infrastructure/storage/SqliteAuthRepository';
@@ -28,6 +29,7 @@ describe('AppContainer', () => {
     expect(container.ztmApiRepository).toBeInstanceOf(ZtmApiClient);
     expect(container.passwordHasher).toBeInstanceOf(BcryptPasswordHasher);
     expect(container.idGenerator).toBeInstanceOf(ExpoCryptoIdGenerator);
+    expect(container.locationService).toBeInstanceOf(ExpoLocationService);
   });
 
   it('provides every use case', () => {
@@ -40,6 +42,7 @@ describe('AppContainer', () => {
   it('gives the same object every time (created once)', () => {
     expect(container.authRepository).toBe(container.authRepository);
     expect(container.ztmApiRepository).toBe(container.ztmApiRepository);
+    expect(container.locationService).toBe(container.locationService);
     expect(container.registerUserUseCase).toBe(container.registerUserUseCase);
     expect(container.liveDeparturesUseCase).toBe(container.liveDeparturesUseCase);
   });
