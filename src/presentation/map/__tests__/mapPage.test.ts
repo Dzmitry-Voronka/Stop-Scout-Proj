@@ -31,8 +31,17 @@ interface FakeLayer {
   removeLayer: (marker: FakeMarker) => void;
 }
 
+interface FakeIconOptions {
+  html: FakeElement;
+  className: string;
+  iconSize: number[];
+  iconAnchor: number[];
+  popupAnchor: number[];
+}
+
 interface FakeMarker {
   position: number[];
+  icon: FakeIconOptions | null;
   popup: FakeElement | null;
   bindPopup: (popup: FakeElement) => FakeMarker;
   addTo: (layer: FakeLayer) => FakeMarker;
@@ -80,9 +89,10 @@ function createElement(tag: string): FakeElement {
   return element;
 }
 
-function createMarker(position: number[]): FakeMarker {
+function createMarker(position: number[], options?: { icon?: FakeIconOptions }): FakeMarker {
   const marker: FakeMarker = {
     position,
+    icon: options?.icon ?? null,
     popup: null,
     bindPopup: (popup) => {
       marker.popup = popup;
@@ -155,6 +165,7 @@ function runPage(withLeaflet = true): FakePage {
     },
     layerGroup: () => layers.shift() ?? createLayer(),
     marker: createMarker,
+    divIcon: (options: FakeIconOptions) => options,
     circleMarker: createMarker,
   };
   const document = { createElement };
@@ -179,12 +190,14 @@ const MARKER: MapMarker = {
   title: 'Dworzec Główny 02',
   latitude: 54.356,
   longitude: 18.643,
+  vehicleType: 'bus',
 };
 const SECOND_MARKER: MapMarker = {
   stopId: 43,
   title: 'Brama Wyżynna',
   latitude: 54.4,
   longitude: 18.7,
+  vehicleType: 'tram',
 };
 
 // Calls the page function and fails if it does not exist (an optional call would skip it quietly).
@@ -337,6 +350,69 @@ describe('map page script', () => {
       expect(page.stopsLayer.layers).toEqual([]);
     });
 
+    describe('the badge on the map', () => {
+      // The symbols are written as numbers on purpose, so these tests do not repeat the page's own code.
+      const BUS = String.fromCodePoint(0x1f68c);
+      const TRAM = String.fromCodePoint(0x1f68b);
+
+      function badgeText(vehicleType: MapMarker['vehicleType']): string | undefined {
+        const page = runPage();
+        page.window.setStops?.([{ ...MARKER, vehicleType }]);
+        return page.stopsLayer.layers[0]?.icon?.html.textContent;
+      }
+
+      it.each([
+        ['bus', BUS],
+        ['tram', TRAM],
+        ['bus-and-tram', BUS],
+        [null, BUS],
+      ] as const)('shows the right symbol for the vehicle type %p', (vehicleType, symbol) => {
+        expect(badgeText(vehicleType)).toBe(symbol);
+      });
+
+      it('shows a bus for a vehicle type it does not know, and never the strange text itself', () => {
+        const hostile = JSON.parse(
+          JSON.stringify({ ...MARKER, vehicleType: '<img src=x onerror=alert(1)>' }),
+        ) as MapMarker;
+        const page = runPage();
+
+        page.window.setStops?.([hostile]);
+
+        expect(page.stopsLayer.layers[0]?.icon?.html.textContent).toBe(BUS);
+      });
+
+      it('is a round badge built from an element, not from HTML text', () => {
+        const page = runPage();
+        page.window.setStops?.([MARKER]);
+
+        const icon = page.stopsLayer.layers[0]?.icon;
+
+        expect(icon?.className).toBe('stop-marker');
+        expect(icon?.html.tag).toBe('div');
+      });
+
+      it('is centred on the stop and the popup opens above it', () => {
+        const page = runPage();
+        page.window.setStops?.([MARKER]);
+
+        const icon = page.stopsLayer.layers[0]?.icon;
+
+        expect(icon?.iconSize).toEqual([32, 32]);
+        expect(icon?.iconAnchor).toEqual([16, 16]);
+        expect(icon?.popupAnchor).toEqual([0, -16]);
+      });
+
+      it('gives every stop its own badge', () => {
+        const page = runPage();
+
+        page.window.setStops?.([MARKER, SECOND_MARKER]);
+
+        const [first, second] = page.stopsLayer.layers;
+        expect(first?.icon?.html).not.toBe(second?.icon?.html);
+        expect(second?.icon?.html.textContent).toBe(TRAM);
+      });
+    });
+
     it('shows the title and two buttons in the popup', () => {
       const page = runPage();
       page.window.setStops?.([MARKER]);
@@ -426,6 +502,11 @@ describe('buildMapHtml', () => {
   it('has the map container and the page script', () => {
     expect(html).toContain('<div id="map"></div>');
     expect(html).toContain(MAP_PAGE_SCRIPT);
+  });
+
+  it('styles the round stop badge', () => {
+    expect(html).toContain('.stop-marker');
+    expect(html).toContain('border-radius: 50%');
   });
 
   it('fits the phone screen', () => {

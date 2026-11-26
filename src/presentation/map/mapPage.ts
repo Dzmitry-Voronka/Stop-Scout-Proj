@@ -1,3 +1,5 @@
+import { StopVehicleType } from '../../domain/entities/Stop';
+
 // The map is a small web page shown in a WebView. Leaflet draws it; the page and the app talk by
 // text messages. This file holds the page and the two commands the app can send into it.
 // Messages from the page to the app are described in parseMapMessage.ts.
@@ -22,18 +24,31 @@ const TILE_ATTRIBUTION = '&copy; OpenStreetMap contributors';
 const FAVORITE_BUTTON_LABEL = '☆ Ulubione';
 const DEPARTURES_BUTTON_LABEL = 'Odjazdy';
 
-// A stop as the page needs it. The title is only shown; the id is the only thing sent back.
+// The size of the round stop badge on the map, in pixels.
+const MARKER_SIZE = 32;
+// Unicode code points of the bus and the tram symbols (written as numbers to keep this file ASCII).
+const BUS_SYMBOL_CODE_POINT = 0x1f68c;
+const TRAM_SYMBOL_CODE_POINT = 0x1f68b;
+
+// A stop as the page needs it. The title and the vehicle type are only shown; the id is the only
+// thing sent back.
 export interface MapMarker {
   stopId: number;
   title: string;
   latitude: number;
   longitude: number;
+  vehicleType: StopVehicleType | null;
 }
 
 // Runs inside the WebView, where window, document and L (Leaflet) exist. Kept as a plain function
 // body in a string, because it is not part of the app: it is part of the page.
 // Texts of stops are put in with textContent, never as HTML, so a strange stop name stays text.
 export const MAP_PAGE_SCRIPT = `
+  // The stop badge: a bus for bus stops and for mixed stops, a tram for tram stops. The symbol is
+  // chosen from this fixed pair, so a strange value from outside can never turn into HTML.
+  var BUS_SYMBOL = String.fromCodePoint(${BUS_SYMBOL_CODE_POINT});
+  var TRAM_SYMBOL = String.fromCodePoint(${TRAM_SYMBOL_CODE_POINT});
+
   function send(message) {
     window.ReactNativeWebView.postMessage(JSON.stringify(message));
   }
@@ -53,6 +68,18 @@ export const MAP_PAGE_SCRIPT = `
 
     var stopsLayer = L.layerGroup().addTo(map);
     var userLayer = L.layerGroup().addTo(map);
+
+    function makeIcon(vehicleType) {
+      var badge = document.createElement('div');
+      badge.textContent = vehicleType === 'tram' ? TRAM_SYMBOL : BUS_SYMBOL;
+      return L.divIcon({
+        html: badge,
+        className: 'stop-marker',
+        iconSize: [${MARKER_SIZE}, ${MARKER_SIZE}],
+        iconAnchor: [${MARKER_SIZE / 2}, ${MARKER_SIZE / 2}],
+        popupAnchor: [0, -${MARKER_SIZE / 2}]
+      });
+    }
 
     function makeButton(label, type, stopId) {
       var button = document.createElement('button');
@@ -82,7 +109,9 @@ export const MAP_PAGE_SCRIPT = `
       markers.forEach(function (marker) {
         wanted[marker.stopId] = true;
         if (!markersById[marker.stopId]) {
-          markersById[marker.stopId] = L.marker([marker.latitude, marker.longitude])
+          markersById[marker.stopId] = L.marker([marker.latitude, marker.longitude], {
+            icon: makeIcon(marker.vehicleType)
+          })
             .bindPopup(makePopup(marker))
             .addTo(stopsLayer);
         }
@@ -133,6 +162,11 @@ export function buildMapHtml(): string {
   <style>
     html, body, #map { height: 100%; margin: 0; padding: 0; }
     button { font-size: 16px; margin: 6px 6px 0 0; padding: 6px 10px; }
+    .stop-marker {
+      display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+      border: 2px solid #1d6fb8; border-radius: 50%; background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); font-size: 18px; line-height: 1;
+    }
   </style>
 </head>
 <body>

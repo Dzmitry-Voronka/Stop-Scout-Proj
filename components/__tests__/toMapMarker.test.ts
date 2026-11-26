@@ -16,7 +16,32 @@ describe('toMapMarker', () => {
       title: 'Dworzec Główny · słupek 02',
       latitude: 54.356,
       longitude: 18.643,
+      vehicleType: null,
     });
+  });
+
+  it.each(['bus', 'tram', 'bus-and-tram'] as const)(
+    'gives the vehicle type "%s", so the page can pick the right symbol',
+    (vehicleType) => {
+      const stop = Stop.create({
+        stopId: 7,
+        stopName: 'Oliwa',
+        vehicleType,
+        coordinates: Coordinates.create(54.41, 18.57),
+      });
+
+      expect(toMapMarker(stop).vehicleType).toBe(vehicleType);
+    },
+  );
+
+  it('gives null when the vehicle type of the stop is not known', () => {
+    const stop = Stop.create({
+      stopId: 8,
+      stopName: 'Oliwa',
+      coordinates: Coordinates.create(54.41, 18.57),
+    });
+
+    expect(toMapMarker(stop).vehicleType).toBeNull();
   });
 
   it('uses the plain name when the stop has no post number', () => {
@@ -43,6 +68,7 @@ describe('toMapMarker', () => {
       'longitude',
       'stopId',
       'title',
+      'vehicleType',
     ]);
   });
 });
