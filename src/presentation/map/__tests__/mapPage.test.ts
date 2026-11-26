@@ -28,6 +28,7 @@ interface FakeLayer {
   layers: FakeMarker[];
   addTo: () => FakeLayer;
   clearLayers: () => void;
+  removeLayer: (marker: FakeMarker) => void;
 }
 
 interface FakeMarker {
@@ -102,6 +103,9 @@ function createLayer(): FakeLayer {
     clearLayers: () => {
       layer.layers = [];
     },
+    removeLayer: (marker) => {
+      layer.layers = layer.layers.filter((existing) => existing !== marker);
+    },
   };
   return layer;
 }
@@ -175,6 +179,12 @@ const MARKER: MapMarker = {
   title: 'Dworzec Główny 02',
   latitude: 54.356,
   longitude: 18.643,
+};
+const SECOND_MARKER: MapMarker = {
+  stopId: 43,
+  title: 'Brama Wyżynna',
+  latitude: 54.4,
+  longitude: 18.7,
 };
 
 // Calls the page function and fails if it does not exist (an optional call would skip it quietly).
@@ -275,17 +285,47 @@ describe('map page script', () => {
   });
 
   describe('stop markers', () => {
-    it('puts a marker on each stop and replaces the old ones next time', () => {
+    it('puts a marker on each stop', () => {
       const page = runPage();
 
-      page.window.setStops?.([MARKER, { ...MARKER, stopId: 43, latitude: 54.4, longitude: 18.7 }]);
+      page.window.setStops?.([MARKER, SECOND_MARKER]);
+
       expect(page.stopsLayer.layers.map((m) => m.position)).toEqual([
         [54.356, 18.643],
         [54.4, 18.7],
       ]);
+    });
+
+    it('removes only the markers whose stops left the list', () => {
+      const page = runPage();
+      page.window.setStops?.([MARKER, SECOND_MARKER]);
+      const [, secondOnMap] = page.stopsLayer.layers;
+
+      page.window.setStops?.([SECOND_MARKER]);
+
+      expect(page.stopsLayer.layers).toEqual([secondOnMap]);
+    });
+
+    it('keeps the marker of a stop that is still in the list (an open popup stays open)', () => {
+      const page = runPage();
+      page.window.setStops?.([MARKER]);
+      const [firstOnMap] = page.stopsLayer.layers;
+
+      page.window.setStops?.([MARKER, SECOND_MARKER]);
+      page.window.setStops?.([MARKER, SECOND_MARKER]);
+
+      expect(page.stopsLayer.layers).toHaveLength(2);
+      expect(page.stopsLayer.layers[0]).toBe(firstOnMap);
+    });
+
+    it('draws a stop again when it comes back into view', () => {
+      const page = runPage();
+      page.window.setStops?.([MARKER]);
+      page.window.setStops?.([]);
 
       page.window.setStops?.([MARKER]);
-      expect(page.stopsLayer.layers).toHaveLength(1);
+
+      expect(page.stopsLayer.layers.map((m) => m.position)).toEqual([[54.356, 18.643]]);
     });
 
     it('clears all markers when the list is empty', () => {

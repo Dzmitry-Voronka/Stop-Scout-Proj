@@ -73,12 +73,25 @@ export const MAP_PAGE_SCRIPT = `
       return box;
     }
 
+    // A marker that is still in the list is kept, not rebuilt. When the user opens a popup near the
+    // edge, Leaflet moves the map to fit it and the app sends the list again: rebuilding every
+    // marker would close the popup the user has just opened.
+    var markersById = {};
     window.setStops = function (markers) {
-      stopsLayer.clearLayers();
+      var wanted = {};
       markers.forEach(function (marker) {
-        L.marker([marker.latitude, marker.longitude])
-          .bindPopup(makePopup(marker))
-          .addTo(stopsLayer);
+        wanted[marker.stopId] = true;
+        if (!markersById[marker.stopId]) {
+          markersById[marker.stopId] = L.marker([marker.latitude, marker.longitude])
+            .bindPopup(makePopup(marker))
+            .addTo(stopsLayer);
+        }
+      });
+      Object.keys(markersById).forEach(function (stopId) {
+        if (!wanted[stopId]) {
+          stopsLayer.removeLayer(markersById[stopId]);
+          delete markersById[stopId];
+        }
       });
     };
 
