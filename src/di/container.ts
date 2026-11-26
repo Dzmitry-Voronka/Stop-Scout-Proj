@@ -3,6 +3,7 @@ import { IIdGenerator } from '../domain/repositories/IIdGenerator';
 import { ILocationService } from '../domain/repositories/ILocationService';
 import { IPasswordHasher } from '../domain/repositories/IPasswordHasher';
 import { IStopRepository } from '../domain/repositories/IStopRepository';
+import { IThemePreferenceRepository } from '../domain/repositories/IThemePreferenceRepository';
 import { IZtmApiRepository } from '../domain/repositories/IZtmApiRepository';
 import { ZtmApiClient } from '../infrastructure/api/ZtmApiClient';
 import { ExpoLocationService } from '../infrastructure/location/ExpoLocationService';
@@ -10,6 +11,7 @@ import { BcryptPasswordHasher } from '../infrastructure/security/BcryptPasswordH
 import { ExpoCryptoIdGenerator } from '../infrastructure/security/ExpoCryptoIdGenerator';
 import { SqliteAuthRepository } from '../infrastructure/storage/SqliteAuthRepository';
 import { SqliteStopRepository } from '../infrastructure/storage/SqliteStopRepository';
+import { SqliteThemePreferenceRepository } from '../infrastructure/storage/SqliteThemePreferenceRepository';
 import { GetLiveDeparturesUseCase } from '../use-cases/GetLiveDeparturesUseCase';
 import { GetStopsInAreaUseCase } from '../use-cases/GetStopsInAreaUseCase';
 import { LoginUserUseCase } from '../use-cases/LoginUserUseCase';
@@ -26,6 +28,7 @@ export class AppContainer {
   private passwordHasherInstance?: IPasswordHasher;
   private idGeneratorInstance?: IIdGenerator;
   private locationServiceInstance?: ILocationService;
+  private themePreferenceRepositoryInstance?: IThemePreferenceRepository;
   private registerUserUseCaseInstance?: RegisterUserUseCase;
   private loginUserUseCaseInstance?: LoginUserUseCase;
   private syncStopsUseCaseInstance?: SyncStopsUseCase;
@@ -60,6 +63,11 @@ export class AppContainer {
   get locationService(): ILocationService {
     this.locationServiceInstance ??= new ExpoLocationService();
     return this.locationServiceInstance;
+  }
+
+  get themePreferenceRepository(): IThemePreferenceRepository {
+    this.themePreferenceRepositoryInstance ??= new SqliteThemePreferenceRepository();
+    return this.themePreferenceRepositoryInstance;
   }
 
   get registerUserUseCase(): RegisterUserUseCase {

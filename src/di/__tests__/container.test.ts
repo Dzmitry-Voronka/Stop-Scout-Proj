@@ -4,6 +4,7 @@ import { BcryptPasswordHasher } from '../../infrastructure/security/BcryptPasswo
 import { ExpoCryptoIdGenerator } from '../../infrastructure/security/ExpoCryptoIdGenerator';
 import { SqliteAuthRepository } from '../../infrastructure/storage/SqliteAuthRepository';
 import { SqliteStopRepository } from '../../infrastructure/storage/SqliteStopRepository';
+import { SqliteThemePreferenceRepository } from '../../infrastructure/storage/SqliteThemePreferenceRepository';
 import { GetLiveDeparturesUseCase } from '../../use-cases/GetLiveDeparturesUseCase';
 import { GetStopsInAreaUseCase } from '../../use-cases/GetStopsInAreaUseCase';
 import { LoginUserUseCase } from '../../use-cases/LoginUserUseCase';
@@ -31,6 +32,7 @@ describe('AppContainer', () => {
     expect(container.passwordHasher).toBeInstanceOf(BcryptPasswordHasher);
     expect(container.idGenerator).toBeInstanceOf(ExpoCryptoIdGenerator);
     expect(container.locationService).toBeInstanceOf(ExpoLocationService);
+    expect(container.themePreferenceRepository).toBeInstanceOf(SqliteThemePreferenceRepository);
   });
 
   it('provides every use case', () => {
@@ -45,6 +47,7 @@ describe('AppContainer', () => {
     expect(container.authRepository).toBe(container.authRepository);
     expect(container.ztmApiRepository).toBe(container.ztmApiRepository);
     expect(container.locationService).toBe(container.locationService);
+    expect(container.themePreferenceRepository).toBe(container.themePreferenceRepository);
     expect(container.registerUserUseCase).toBe(container.registerUserUseCase);
     expect(container.liveDeparturesUseCase).toBe(container.liveDeparturesUseCase);
     expect(container.stopsInAreaUseCase).toBe(container.stopsInAreaUseCase);

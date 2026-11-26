@@ -5,6 +5,7 @@ import Colors from '@/constants/Colors';
 import AuthForm, { AuthMode } from '@/components/AuthForm';
 import ErrorBanner from '@/components/ErrorBanner';
 import StopListItem, { STOP_ROW_HEIGHT } from '@/components/StopListItem';
+import ThemeSelector from '@/components/ThemeSelector';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useStopActions } from '@/components/useStopActions';
 import { container } from '@/src/di/container';
@@ -35,7 +36,13 @@ export default function AccountScreen() {
   }, []);
 
   if (user === null) {
-    return <AuthForm onSubmit={authenticate} />;
+    // The theme can be changed without logging in, so the selector is under the form.
+    return (
+      <View style={[styles.guest, { backgroundColor: colors.background }]}>
+        <AuthForm onSubmit={authenticate} />
+        <ThemeSelector />
+      </View>
+    );
   }
 
   return (
@@ -70,6 +77,7 @@ export default function AccountScreen() {
           >
             <Text style={styles.logoutText}>{LOGOUT_LABEL}</Text>
           </Pressable>
+          <ThemeSelector />
           <Text style={[styles.sectionTitle, { color: colors.text }]}>{FAVORITES_TITLE}</Text>
           {favoritesError !== null ? (
             <ErrorBanner message={favoritesError} onDismiss={clearFavoritesError} />
@@ -84,6 +92,9 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
+  guest: {
+    flex: 1,
+  },
   header: {
     padding: 16,
   },
