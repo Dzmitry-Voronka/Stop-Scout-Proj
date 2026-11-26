@@ -8,7 +8,7 @@ import { GetLiveDeparturesUseCase } from '../../use-cases/GetLiveDeparturesUseCa
 import { LoginUserUseCase } from '../../use-cases/LoginUserUseCase';
 import { RegisterUserUseCase } from '../../use-cases/RegisterUserUseCase';
 import { SyncStopsUseCase } from '../../use-cases/SyncStopsUseCase';
-import { AppContainer } from '.././container';
+import { AppContainer } from '../container';
 
 // The hasher is replaced by an automatic mock so the tests can count how often it is created.
 jest.mock('../../infrastructure/security/BcryptPasswordHasher');

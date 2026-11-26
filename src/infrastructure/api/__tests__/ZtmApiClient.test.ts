@@ -1,5 +1,5 @@
 import { ZtmApiError } from '../../../domain/errors/ZtmApiError';
-import { ZtmApiClient } from '.././ZtmApiClient';
+import { ZtmApiClient } from '../ZtmApiClient';
 
 // The network is replaced by a fake fetch, so these tests prove how the client reacts to answers
 // and failures. They do not prove that the real ZTM server still sends this shape.

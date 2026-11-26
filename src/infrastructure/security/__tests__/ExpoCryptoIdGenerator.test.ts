@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-import { ExpoCryptoIdGenerator } from '.././ExpoCryptoIdGenerator';
+import { ExpoCryptoIdGenerator } from '../ExpoCryptoIdGenerator';
 
 // expo-crypto is native code that is not available in Jest, so it is replaced here.
 // These tests prove the adapter asks it for a fresh UUID each time; the real UUIDs are checked

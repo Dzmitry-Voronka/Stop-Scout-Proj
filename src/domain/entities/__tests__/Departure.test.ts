@@ -1,6 +1,6 @@
 import { DepartureDelay } from '../../value-objects/DepartureDelay';
 import { RouteNumber } from '../../value-objects/RouteNumber';
-import { Departure, DepartureProps } from '.././Departure';
+import { Departure, DepartureProps } from '../Departure';
 
 function validProps(overrides: Partial<DepartureProps> = {}): DepartureProps {
   return {

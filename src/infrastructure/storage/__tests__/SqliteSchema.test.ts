@@ -1,6 +1,6 @@
-import { SqlDatabase } from '.././SqlDatabase';
-import { createTestDatabase } from '.././createTestDatabase';
-import { SCHEMA_SQL } from '.././SqliteSchema';
+import { SqlDatabase } from '../SqlDatabase';
+import { createTestDatabase } from '../createTestDatabase';
+import { SCHEMA_SQL } from '../SqliteSchema';
 
 // These tests run the real schema on a real SQLite engine (Node's, in memory).
 describe('SCHEMA_SQL', () => {

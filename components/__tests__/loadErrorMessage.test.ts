@@ -1,5 +1,5 @@
 import { ZtmApiError } from '../../src/domain/errors/ZtmApiError';
-import { loadErrorMessage } from '.././loadErrorMessage';
+import { loadErrorMessage } from '../loadErrorMessage';
 
 const FALLBACK = 'Nie udało się pobrać danych.';
 

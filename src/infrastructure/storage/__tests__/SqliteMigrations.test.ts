@@ -1,7 +1,7 @@
-import { SqlDatabase } from '.././SqlDatabase';
-import { createLegacyTestDatabase, createTestDatabase } from '.././createTestDatabase';
-import { migrateDatabase } from '.././SqliteMigrations';
-import { MIGRATIONS } from '.././SqliteSchema';
+import { SqlDatabase } from '../SqlDatabase';
+import { createLegacyTestDatabase, createTestDatabase } from '../createTestDatabase';
+import { migrateDatabase } from '../SqliteMigrations';
+import { MIGRATIONS } from '../SqliteSchema';
 
 const LATEST_VERSION = Math.max(...MIGRATIONS.map((m) => m.version));
 

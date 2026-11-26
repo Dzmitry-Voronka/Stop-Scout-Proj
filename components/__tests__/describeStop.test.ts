@@ -1,6 +1,6 @@
 import { Stop, StopProps } from '../../src/domain/entities/Stop';
 import { Coordinates } from '../../src/domain/value-objects/Coordinates';
-import { describeStop, stopTitle } from '.././describeStop';
+import { describeStop, stopTitle } from '../describeStop';
 
 function stop(overrides: Partial<StopProps> = {}): Stop {
   return Stop.create({

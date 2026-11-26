@@ -2,7 +2,7 @@ import { Departure } from '../../domain/entities/Departure';
 import { IZtmApiRepository } from '../../domain/repositories/IZtmApiRepository';
 import { DepartureDelay } from '../../domain/value-objects/DepartureDelay';
 import { RouteNumber } from '../../domain/value-objects/RouteNumber';
-import { GetLiveDeparturesUseCase } from '.././GetLiveDeparturesUseCase';
+import { GetLiveDeparturesUseCase } from '../GetLiveDeparturesUseCase';
 
 const NOW = new Date('2026-10-15T12:00:00Z');
 const MS_PER_MINUTE = 60 * 1000;
