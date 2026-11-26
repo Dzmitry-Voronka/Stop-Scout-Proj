@@ -1,5 +1,5 @@
-import { SqliteStopRowDto } from '../dto/SqliteStopRowDto';
-import { SqliteStopMapper } from './SqliteStopMapper';
+import { SqliteStopRowDto } from '../../dto/SqliteStopRowDto';
+import { SqliteStopMapper } from '.././SqliteStopMapper';
 
 function row(overrides: Partial<SqliteStopRowDto> = {}): SqliteStopRowDto {
   return {

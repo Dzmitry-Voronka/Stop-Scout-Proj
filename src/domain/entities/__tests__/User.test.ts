@@ -1,4 +1,4 @@
-import { User, UserProps } from './User';
+import { User, UserProps } from '.././User';
 
 function validProps(overrides: Partial<UserProps> = {}): UserProps {
   return { id: 'u-1', username: 'dzmitry', passwordHash: 'hashed-value', ...overrides };

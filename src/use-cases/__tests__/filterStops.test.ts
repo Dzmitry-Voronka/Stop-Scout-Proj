@@ -1,6 +1,6 @@
-import { Stop } from '../domain/entities/Stop';
-import { Coordinates } from '../domain/value-objects/Coordinates';
-import { filterStops } from './filterStops';
+import { Stop } from '../../domain/entities/Stop';
+import { Coordinates } from '../../domain/value-objects/Coordinates';
+import { filterStops } from '.././filterStops';
 
 function stop(stopId: number, stopName: string, stopDesc?: string, stopCode?: string): Stop {
   return Stop.create({

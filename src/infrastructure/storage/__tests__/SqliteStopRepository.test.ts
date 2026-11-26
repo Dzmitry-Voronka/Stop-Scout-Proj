@@ -1,8 +1,8 @@
-import { Stop, StopVehicleType } from '../../domain/entities/Stop';
-import { Coordinates } from '../../domain/value-objects/Coordinates';
-import { SqlDatabase } from './SqlDatabase';
-import { createTestDatabase } from './createTestDatabase';
-import { SqliteStopRepository } from './SqliteStopRepository';
+import { Stop, StopVehicleType } from '../../../domain/entities/Stop';
+import { Coordinates } from '../../../domain/value-objects/Coordinates';
+import { SqlDatabase } from '.././SqlDatabase';
+import { createTestDatabase } from '.././createTestDatabase';
+import { SqliteStopRepository } from '.././SqliteStopRepository';
 
 // These tests run our real SQL on a real SQLite engine (Node's, in memory), not on a mock.
 function stop(

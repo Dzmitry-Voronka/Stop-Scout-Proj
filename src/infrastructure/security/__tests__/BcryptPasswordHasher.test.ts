@@ -1,4 +1,4 @@
-import { BcryptPasswordHasher } from './BcryptPasswordHasher';
+import { BcryptPasswordHasher } from '.././BcryptPasswordHasher';
 
 // These tests run the real bcryptjs library (not a mock), so each hash takes real time.
 describe('BcryptPasswordHasher', () => {

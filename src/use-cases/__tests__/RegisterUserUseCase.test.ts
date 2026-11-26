@@ -1,10 +1,10 @@
-import { User } from '../domain/entities/User';
-import { DuplicateUsernameError } from '../domain/errors/DuplicateUsernameError';
-import { IAuthRepository } from '../domain/repositories/IAuthRepository';
-import { IIdGenerator } from '../domain/repositories/IIdGenerator';
-import { IPasswordHasher } from '../domain/repositories/IPasswordHasher';
-import { AuthError } from './AuthError';
-import { RegisterUserUseCase } from './RegisterUserUseCase';
+import { User } from '../../domain/entities/User';
+import { DuplicateUsernameError } from '../../domain/errors/DuplicateUsernameError';
+import { IAuthRepository } from '../../domain/repositories/IAuthRepository';
+import { IIdGenerator } from '../../domain/repositories/IIdGenerator';
+import { IPasswordHasher } from '../../domain/repositories/IPasswordHasher';
+import { AuthError } from '.././AuthError';
+import { RegisterUserUseCase } from '.././RegisterUserUseCase';
 
 // Mocked ports: these tests prove the registration logic, not real SQLite or real bcrypt.
 function authRepositoryWith(existing: User | null = null): IAuthRepository {

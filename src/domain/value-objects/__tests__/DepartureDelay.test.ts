@@ -1,4 +1,4 @@
-import { DepartureDelay } from './DepartureDelay';
+import { DepartureDelay } from '.././DepartureDelay';
 
 describe('DepartureDelay', () => {
   describe('on time', () => {

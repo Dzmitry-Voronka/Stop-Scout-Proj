@@ -1,4 +1,4 @@
-import { RouteNumber } from './RouteNumber';
+import { RouteNumber } from '.././RouteNumber';
 
 describe('RouteNumber', () => {
   describe('operator prefix', () => {

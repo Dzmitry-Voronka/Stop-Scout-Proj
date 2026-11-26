@@ -1,5 +1,5 @@
-import { Coordinates } from '../value-objects/Coordinates';
-import { Stop, StopProps } from './Stop';
+import { Coordinates } from '../../value-objects/Coordinates';
+import { Stop, StopProps } from '.././Stop';
 
 function validProps(overrides: Partial<StopProps> = {}): StopProps {
   return {

@@ -1,8 +1,8 @@
-import { User } from '../domain/entities/User';
-import { IAuthRepository } from '../domain/repositories/IAuthRepository';
-import { IPasswordHasher } from '../domain/repositories/IPasswordHasher';
-import { AuthError } from './AuthError';
-import { LoginUserUseCase } from './LoginUserUseCase';
+import { User } from '../../domain/entities/User';
+import { IAuthRepository } from '../../domain/repositories/IAuthRepository';
+import { IPasswordHasher } from '../../domain/repositories/IPasswordHasher';
+import { AuthError } from '.././AuthError';
+import { LoginUserUseCase } from '.././LoginUserUseCase';
 
 const STORED_USER = User.create({
   id: 'user-1',

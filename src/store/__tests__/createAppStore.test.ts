@@ -1,8 +1,8 @@
-import { Stop } from '../domain/entities/Stop';
-import { User } from '../domain/entities/User';
-import { IStopRepository } from '../domain/repositories/IStopRepository';
-import { Coordinates } from '../domain/value-objects/Coordinates';
-import { AppStore, createAppStore } from './createAppStore';
+import { Stop } from '../../domain/entities/Stop';
+import { User } from '../../domain/entities/User';
+import { IStopRepository } from '../../domain/repositories/IStopRepository';
+import { Coordinates } from '../../domain/value-objects/Coordinates';
+import { AppStore, createAppStore } from '.././createAppStore';
 
 // The repository is a fake that these tests control, so they prove the store logic (immediate
 // update, rollback, messages) and not real SQLite.

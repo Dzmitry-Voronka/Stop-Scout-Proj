@@ -1,6 +1,6 @@
-import { ZtmDepartureDto } from '../dto/ZtmDepartureDto';
-import { ZtmStopDto } from '../dto/ZtmStopDto';
-import { ZtmApiMapper } from './ZtmApiMapper';
+import { ZtmDepartureDto } from '../../dto/ZtmDepartureDto';
+import { ZtmStopDto } from '../../dto/ZtmStopDto';
+import { ZtmApiMapper } from '.././ZtmApiMapper';
 
 // Samples copied from real ZTM responses (stop 2072 and a night departure).
 function stopDto(overrides: Partial<ZtmStopDto> = {}): ZtmStopDto {

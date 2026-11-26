@@ -1,16 +1,16 @@
-import { ZtmApiClient } from '../infrastructure/api/ZtmApiClient';
-import { BcryptPasswordHasher } from '../infrastructure/security/BcryptPasswordHasher';
-import { ExpoCryptoIdGenerator } from '../infrastructure/security/ExpoCryptoIdGenerator';
-import { SqliteAuthRepository } from '../infrastructure/storage/SqliteAuthRepository';
-import { SqliteStopRepository } from '../infrastructure/storage/SqliteStopRepository';
-import { GetLiveDeparturesUseCase } from '../use-cases/GetLiveDeparturesUseCase';
-import { LoginUserUseCase } from '../use-cases/LoginUserUseCase';
-import { RegisterUserUseCase } from '../use-cases/RegisterUserUseCase';
-import { SyncStopsUseCase } from '../use-cases/SyncStopsUseCase';
-import { AppContainer } from './container';
+import { ZtmApiClient } from '../../infrastructure/api/ZtmApiClient';
+import { BcryptPasswordHasher } from '../../infrastructure/security/BcryptPasswordHasher';
+import { ExpoCryptoIdGenerator } from '../../infrastructure/security/ExpoCryptoIdGenerator';
+import { SqliteAuthRepository } from '../../infrastructure/storage/SqliteAuthRepository';
+import { SqliteStopRepository } from '../../infrastructure/storage/SqliteStopRepository';
+import { GetLiveDeparturesUseCase } from '../../use-cases/GetLiveDeparturesUseCase';
+import { LoginUserUseCase } from '../../use-cases/LoginUserUseCase';
+import { RegisterUserUseCase } from '../../use-cases/RegisterUserUseCase';
+import { SyncStopsUseCase } from '../../use-cases/SyncStopsUseCase';
+import { AppContainer } from '.././container';
 
 // The hasher is replaced by an automatic mock so the tests can count how often it is created.
-jest.mock('../infrastructure/security/BcryptPasswordHasher');
+jest.mock('../../infrastructure/security/BcryptPasswordHasher');
 
 // These tests check which class stands behind each port and that every getter is lazy.
 // They do not run the adapters (no database or network is touched).

@@ -1,5 +1,5 @@
 import type * as Bcrypt from 'bcryptjs';
-import type { BcryptPasswordHasher } from './BcryptPasswordHasher';
+import type { BcryptPasswordHasher } from '.././BcryptPasswordHasher';
 
 // Hermes (the engine in React Native) has no Web Crypto and no Node "crypto" module. These tests
 // take both away, then check that bcryptjs fails by itself and works with our hasher.
@@ -12,7 +12,7 @@ function loadFreshModules(): { bcrypt: typeof Bcrypt; Hasher: HasherClass } {
   jest.isolateModules(() => {
     modules = {
       bcrypt: jest.requireActual<typeof Bcrypt>('bcryptjs'),
-      Hasher: jest.requireActual<{ BcryptPasswordHasher: HasherClass }>('./BcryptPasswordHasher')
+      Hasher: jest.requireActual<{ BcryptPasswordHasher: HasherClass }>('.././BcryptPasswordHasher')
         .BcryptPasswordHasher,
     };
   });

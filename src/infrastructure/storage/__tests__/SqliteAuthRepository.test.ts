@@ -1,8 +1,8 @@
-import { User } from '../../domain/entities/User';
-import { DuplicateUsernameError } from '../../domain/errors/DuplicateUsernameError';
-import { SqlDatabase } from './SqlDatabase';
-import { createTestDatabase } from './createTestDatabase';
-import { SqliteAuthRepository } from './SqliteAuthRepository';
+import { User } from '../../../domain/entities/User';
+import { DuplicateUsernameError } from '../../../domain/errors/DuplicateUsernameError';
+import { SqlDatabase } from '.././SqlDatabase';
+import { createTestDatabase } from '.././createTestDatabase';
+import { SqliteAuthRepository } from '.././SqliteAuthRepository';
 
 // These tests run our real SQL on a real SQLite engine (Node's, in memory), not on a mock.
 describe('SqliteAuthRepository', () => {

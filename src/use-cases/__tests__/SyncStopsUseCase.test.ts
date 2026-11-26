@@ -1,8 +1,8 @@
-import { Stop } from '../domain/entities/Stop';
-import { IStopRepository } from '../domain/repositories/IStopRepository';
-import { IZtmApiRepository } from '../domain/repositories/IZtmApiRepository';
-import { Coordinates } from '../domain/value-objects/Coordinates';
-import { SyncStopsUseCase } from './SyncStopsUseCase';
+import { Stop } from '../../domain/entities/Stop';
+import { IStopRepository } from '../../domain/repositories/IStopRepository';
+import { IZtmApiRepository } from '../../domain/repositories/IZtmApiRepository';
+import { Coordinates } from '../../domain/value-objects/Coordinates';
+import { SyncStopsUseCase } from '.././SyncStopsUseCase';
 
 function stop(stopId: number): Stop {
   return Stop.create({

@@ -1,16 +1,16 @@
-import { Stop } from '../domain/entities/Stop';
-import { User } from '../domain/entities/User';
-import { IIdGenerator } from '../domain/repositories/IIdGenerator';
-import { Coordinates } from '../domain/value-objects/Coordinates';
-import { BcryptPasswordHasher } from '../infrastructure/security/BcryptPasswordHasher';
-import { SqlDatabase } from '../infrastructure/storage/SqlDatabase';
-import { SqliteAuthRepository } from '../infrastructure/storage/SqliteAuthRepository';
-import { SqliteStopRepository } from '../infrastructure/storage/SqliteStopRepository';
-import { createTestDatabase } from '../infrastructure/storage/createTestDatabase';
-import { createAppStore } from '../store/createAppStore';
-import { AuthError } from '../use-cases/AuthError';
-import { LoginUserUseCase } from '../use-cases/LoginUserUseCase';
-import { RegisterUserUseCase } from '../use-cases/RegisterUserUseCase';
+import { Stop } from '../../domain/entities/Stop';
+import { User } from '../../domain/entities/User';
+import { IIdGenerator } from '../../domain/repositories/IIdGenerator';
+import { Coordinates } from '../../domain/value-objects/Coordinates';
+import { BcryptPasswordHasher } from '../../infrastructure/security/BcryptPasswordHasher';
+import { SqlDatabase } from '../../infrastructure/storage/SqlDatabase';
+import { SqliteAuthRepository } from '../../infrastructure/storage/SqliteAuthRepository';
+import { SqliteStopRepository } from '../../infrastructure/storage/SqliteStopRepository';
+import { createTestDatabase } from '../../infrastructure/storage/createTestDatabase';
+import { createAppStore } from '../../store/createAppStore';
+import { AuthError } from '../../use-cases/AuthError';
+import { LoginUserUseCase } from '../../use-cases/LoginUserUseCase';
+import { RegisterUserUseCase } from '../../use-cases/RegisterUserUseCase';
 
 // These tests connect the real pieces behind the account and favorites screens: the use cases, the
 // real bcrypt hasher, the real SQL on a real SQLite engine (Node's, in memory) and the store.
