@@ -51,4 +51,9 @@ export class Stop {
   equals(other: Stop): boolean {
     return this.stopId === other.stopId;
   }
+
+  // How far the stop is from a point, in metres, for example from the user's position.
+  distanceToInMeters(point: Coordinates): number {
+    return this.coordinates.distanceToInMeters(point);
+  }
 }

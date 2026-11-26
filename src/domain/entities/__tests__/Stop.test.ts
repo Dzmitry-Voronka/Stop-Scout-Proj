@@ -64,6 +64,20 @@ describe('Stop', () => {
     });
   });
 
+  describe('distanceToInMeters', () => {
+    it('is the distance from the stop to a point', () => {
+      const stop = Stop.create(validProps({ coordinates: Coordinates.create(54.352, 18.646) }));
+
+      expect(stop.distanceToInMeters(Coordinates.create(54.353, 18.646))).toBe(111);
+    });
+
+    it('is 0 for the point where the stop is', () => {
+      const stop = Stop.create(validProps());
+
+      expect(stop.distanceToInMeters(stop.coordinates)).toBe(0);
+    });
+  });
+
   describe('identity', () => {
     it('is the same stop when the id matches, even if the name differs', () => {
       const a = Stop.create(validProps({ stopName: 'Old name' }));
