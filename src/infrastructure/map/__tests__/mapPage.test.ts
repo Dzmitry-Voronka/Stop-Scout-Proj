@@ -1,0 +1,442 @@
+import {
+  buildMapHtml,
+  MAP_MAX_ZOOM,
+  MAP_MOVED_DELAY_MS,
+  MAP_PAGE_SCRIPT,
+  MAP_START_LATITUDE,
+  MAP_START_LONGITUDE,
+  MAP_START_ZOOM,
+  MAP_USER_ZOOM,
+  MapMarker,
+  showStopsCommand,
+  showUserLocationCommand,
+} from '../mapPage';
+import { MapMessage, parseMapMessage } from '../parseMapMessage';
+
+// The page script runs in a WebView, so here it runs against a small fake of the browser and of
+// Leaflet. The tests check what the page does and what it sends, not how Leaflet draws.
+
+interface FakeElement {
+  tag: string;
+  textContent: string;
+  children: FakeElement[];
+  onclick: (() => void) | null;
+  appendChild: (child: FakeElement) => void;
+}
+
+interface FakeLayer {
+  layers: FakeMarker[];
+  addTo: () => FakeLayer;
+  clearLayers: () => void;
+}
+
+interface FakeMarker {
+  position: number[];
+  popup: FakeElement | null;
+  bindPopup: (popup: FakeElement) => FakeMarker;
+  addTo: (layer: FakeLayer) => FakeMarker;
+}
+
+interface Bounds {
+  south: number;
+  north: number;
+  west: number;
+  east: number;
+}
+
+interface FakePage {
+  posted: string[];
+  bounds: Bounds;
+  zoom: number;
+  view: { position: number[]; zoom: number } | null;
+  tileLayer: { url: string; options: { maxZoom: number; attribution: string } } | null;
+  moveEnd: () => void;
+  stopsLayer: FakeLayer;
+  userLayer: FakeLayer;
+  window: {
+    ReactNativeWebView: { postMessage: (text: string) => void };
+    setStops?: (markers: MapMarker[]) => void;
+    showUserLocation?: (latitude: number, longitude: number) => void;
+  };
+}
+
+function createElement(tag: string): FakeElement {
+  const element: FakeElement = {
+    tag,
+    textContent: '',
+    children: [],
+    onclick: null,
+    appendChild: (child) => {
+      element.children.push(child);
+    },
+  };
+  // Setting innerHTML would turn text into live HTML, so any use of it fails the test.
+  Object.defineProperty(element, 'innerHTML', {
+    set: () => {
+      throw new Error('innerHTML must not be used');
+    },
+  });
+  return element;
+}
+
+function createMarker(position: number[]): FakeMarker {
+  const marker: FakeMarker = {
+    position,
+    popup: null,
+    bindPopup: (popup) => {
+      marker.popup = popup;
+      return marker;
+    },
+    addTo: (layer) => {
+      layer.layers.push(marker);
+      return marker;
+    },
+  };
+  return marker;
+}
+
+function createLayer(): FakeLayer {
+  const layer: FakeLayer = {
+    layers: [],
+    addTo: () => layer,
+    clearLayers: () => {
+      layer.layers = [];
+    },
+  };
+  return layer;
+}
+
+const START_BOUNDS: Bounds = { south: 54.34, north: 54.36, west: 18.63, east: 18.66 };
+
+// Runs the page script once. withLeaflet false simulates a page where the CDN file did not load.
+function runPage(withLeaflet = true): FakePage {
+  const page: FakePage = {
+    posted: [],
+    bounds: { ...START_BOUNDS },
+    zoom: MAP_START_ZOOM,
+    view: null,
+    tileLayer: null,
+    moveEnd: () => undefined,
+    stopsLayer: createLayer(),
+    userLayer: createLayer(),
+    window: { ReactNativeWebView: { postMessage: () => undefined } },
+  };
+  page.window.ReactNativeWebView.postMessage = (text) => {
+    page.posted.push(text);
+  };
+
+  const layers = [page.stopsLayer, page.userLayer];
+  const map = {
+    setView: (position: number[], zoom: number) => {
+      page.view = { position, zoom };
+      page.zoom = zoom;
+      return map;
+    },
+    on: (_event: string, handler: () => void) => {
+      page.moveEnd = handler;
+    },
+    getBounds: () => ({
+      getSouth: () => page.bounds.south,
+      getNorth: () => page.bounds.north,
+      getWest: () => page.bounds.west,
+      getEast: () => page.bounds.east,
+    }),
+    getZoom: () => page.zoom,
+  };
+  const leaflet = {
+    map: () => map,
+    tileLayer: (url: string, options: { maxZoom: number; attribution: string }) => {
+      page.tileLayer = { url, options };
+      return { addTo: () => undefined };
+    },
+    layerGroup: () => layers.shift() ?? createLayer(),
+    marker: createMarker,
+    circleMarker: createMarker,
+  };
+  const document = { createElement };
+
+  new Function('window', 'document', 'L', MAP_PAGE_SCRIPT)(
+    page.window,
+    document,
+    withLeaflet ? leaflet : undefined,
+  );
+  return page;
+}
+
+function parsed(page: FakePage): (MapMessage | null)[] {
+  return page.posted.map(parseMapMessage);
+}
+
+// Built from its code so no invisible character sits in the source file.
+const LINE_SEPARATOR = String.fromCharCode(0x2028);
+
+const MARKER: MapMarker = {
+  stopId: 42,
+  title: 'Dworzec Główny 02',
+  latitude: 54.356,
+  longitude: 18.643,
+};
+
+// Calls the page function and fails if it does not exist (an optional call would skip it quietly).
+function callSetStops(page: FakePage, markers: MapMarker[]): void {
+  if (page.window.setStops === undefined) {
+    throw new Error('setStops is not defined');
+  }
+  page.window.setStops(markers);
+}
+
+function callShowUserLocation(page: FakePage, latitude: number, longitude: number): void {
+  if (page.window.showUserLocation === undefined) {
+    throw new Error('showUserLocation is not defined');
+  }
+  page.window.showUserLocation(latitude, longitude);
+}
+
+describe('map page script', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  describe('the map', () => {
+    it('uses the values from the handout', () => {
+      expect([MAP_START_LATITUDE, MAP_START_LONGITUDE, MAP_START_ZOOM]).toEqual([
+        54.352, 18.646, 14,
+      ]);
+      expect(MAP_MAX_ZOOM).toBe(19);
+      expect(MAP_USER_ZOOM).toBe(16);
+      expect(MAP_MOVED_DELAY_MS).toBe(300);
+    });
+
+    it('starts over Gdańsk at the start zoom', () => {
+      expect(runPage().view).toEqual({
+        position: [MAP_START_LATITUDE, MAP_START_LONGITUDE],
+        zoom: MAP_START_ZOOM,
+      });
+    });
+
+    it('uses OpenStreetMap tiles, the maximum zoom and the licence text', () => {
+      const tiles = runPage().tileLayer;
+
+      expect(tiles?.url).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+      expect(tiles?.options.maxZoom).toBe(MAP_MAX_ZOOM);
+      expect(tiles?.options.attribution).toContain('OpenStreetMap');
+    });
+  });
+
+  describe('reporting the visible area', () => {
+    it('reports the starting area once, in a form the app accepts', () => {
+      const page = runPage();
+
+      const [message, ...rest] = parsed(page);
+
+      expect(rest).toEqual([]);
+      expect(message?.type).toBe('MAP_MOVED');
+      expect(message?.type === 'MAP_MOVED' ? message.box : undefined).toMatchObject({
+        minLat: 54.34,
+        maxLat: 54.36,
+        minLon: 18.63,
+        maxLon: 18.66,
+        zoomLevel: MAP_START_ZOOM,
+      });
+    });
+
+    it('waits for the map to stop moving, then reports only the last position', () => {
+      const page = runPage();
+      page.posted.length = 0;
+
+      page.bounds = { ...START_BOUNDS, south: 54.1, north: 54.2 };
+      page.moveEnd();
+      jest.advanceTimersByTime(MAP_MOVED_DELAY_MS - 1);
+      page.bounds = { ...START_BOUNDS, south: 54.3, north: 54.4 };
+      page.moveEnd();
+      jest.advanceTimersByTime(MAP_MOVED_DELAY_MS - 1);
+      expect(page.posted).toEqual([]);
+
+      jest.advanceTimersByTime(1);
+
+      const messages = parsed(page);
+      expect(messages).toHaveLength(1);
+      expect(messages[0]?.type === 'MAP_MOVED' ? messages[0].box?.minLat : undefined).toBe(54.3);
+    });
+
+    it('reports a longitude beyond 180 as it is; the app turns it into "no markers"', () => {
+      const page = runPage();
+      page.posted.length = 0;
+
+      page.bounds = { ...START_BOUNDS, east: 200 };
+      page.moveEnd();
+      jest.advanceTimersByTime(MAP_MOVED_DELAY_MS);
+
+      expect(parsed(page)).toEqual([{ type: 'MAP_MOVED', box: null }]);
+    });
+  });
+
+  describe('stop markers', () => {
+    it('puts a marker on each stop and replaces the old ones next time', () => {
+      const page = runPage();
+
+      page.window.setStops?.([MARKER, { ...MARKER, stopId: 43, latitude: 54.4, longitude: 18.7 }]);
+      expect(page.stopsLayer.layers.map((m) => m.position)).toEqual([
+        [54.356, 18.643],
+        [54.4, 18.7],
+      ]);
+
+      page.window.setStops?.([MARKER]);
+      expect(page.stopsLayer.layers).toHaveLength(1);
+    });
+
+    it('clears all markers when the list is empty', () => {
+      const page = runPage();
+      page.window.setStops?.([MARKER]);
+
+      page.window.setStops?.([]);
+
+      expect(page.stopsLayer.layers).toEqual([]);
+    });
+
+    it('shows the title and two buttons in the popup', () => {
+      const page = runPage();
+      page.window.setStops?.([MARKER]);
+
+      const popup = page.stopsLayer.layers[0]?.popup;
+
+      expect(popup?.children.map((child) => child.textContent)).toEqual([
+        'Dworzec Główny 02',
+        '☆ Ulubione',
+        'Odjazdy',
+      ]);
+    });
+
+    it('sends only the type and the stop id when a popup button is pressed', () => {
+      const page = runPage();
+      page.window.setStops?.([MARKER]);
+      page.posted.length = 0;
+      const [, favoriteButton, departuresButton] = page.stopsLayer.layers[0]?.popup?.children ?? [];
+
+      favoriteButton?.onclick?.();
+      departuresButton?.onclick?.();
+
+      expect(page.posted.map((text) => JSON.parse(text))).toEqual([
+        { type: 'ADD_FAVORITE', stopId: 42 },
+        { type: 'OPEN_STOP', stopId: 42 },
+      ]);
+      expect(parsed(page)).toEqual([
+        { type: 'ADD_FAVORITE', stopId: 42 },
+        { type: 'OPEN_STOP', stopId: 42 },
+      ]);
+    });
+
+    it('keeps a stop name that looks like HTML as plain text', () => {
+      const page = runPage();
+      const hostile = '<img src=x onerror="alert(1)"> & "quotes"';
+
+      // createElement fakes throw on innerHTML, so this fails if the script ever uses it.
+      page.window.setStops?.([{ ...MARKER, title: hostile }]);
+
+      expect(page.stopsLayer.layers[0]?.popup?.children[0]?.textContent).toBe(hostile);
+    });
+  });
+
+  describe('user location', () => {
+    it('shows a point and moves the map to it at the user zoom', () => {
+      const page = runPage();
+
+      page.window.showUserLocation?.(54.37, 18.61);
+
+      expect(page.userLayer.layers.map((m) => m.position)).toEqual([[54.37, 18.61]]);
+      expect(page.view).toEqual({ position: [54.37, 18.61], zoom: MAP_USER_ZOOM });
+    });
+
+    it('keeps only the newest point', () => {
+      const page = runPage();
+
+      page.window.showUserLocation?.(54.37, 18.61);
+      page.window.showUserLocation?.(54.38, 18.62);
+
+      expect(page.userLayer.layers.map((m) => m.position)).toEqual([[54.38, 18.62]]);
+    });
+  });
+
+  describe('when Leaflet did not load', () => {
+    it('tells the app that the map is unavailable, and only that', () => {
+      expect(parsed(runPage(false))).toEqual([{ type: 'MAP_UNAVAILABLE' }]);
+    });
+
+    it('still accepts the commands without failing', () => {
+      const page = runPage(false);
+
+      expect(() => callSetStops(page, [MARKER])).not.toThrow();
+      expect(() => callShowUserLocation(page, 54.37, 18.61)).not.toThrow();
+    });
+  });
+});
+
+describe('buildMapHtml', () => {
+  const html = buildMapHtml();
+
+  it('loads Leaflet 1.9.4 from unpkg, with integrity hashes', () => {
+    expect(html).toContain('href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"');
+    expect(html).toContain('src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"');
+    expect(html.match(/integrity="sha256-[A-Za-z0-9+/]+=*"/g)).toHaveLength(2);
+  });
+
+  it('has the map container and the page script', () => {
+    expect(html).toContain('<div id="map"></div>');
+    expect(html).toContain(MAP_PAGE_SCRIPT);
+  });
+
+  it('fits the phone screen', () => {
+    expect(html).toContain('name="viewport"');
+    expect(html).toContain('height: 100%');
+  });
+});
+
+// Each command is run the way the WebView runs it, against a fake window.
+function runCommand(command: string): { name: string; args: unknown[] }[] {
+  const calls: { name: string; args: unknown[] }[] = [];
+  const window = {
+    setStops: (...args: unknown[]) => calls.push({ name: 'setStops', args }),
+    showUserLocation: (...args: unknown[]) => calls.push({ name: 'showUserLocation', args }),
+  };
+  new Function('window', command)(window);
+  return calls;
+}
+
+describe('commands from the app to the page', () => {
+  it('showStopsCommand hands the markers to setStops unchanged', () => {
+    expect(runCommand(showStopsCommand([MARKER]))).toEqual([
+      { name: 'setStops', args: [[MARKER]] },
+    ]);
+  });
+
+  it('showStopsCommand survives a title that tries to break out of the text', () => {
+    const tricky: MapMarker = {
+      ...MARKER,
+      title: `'"</script>\\\n${LINE_SEPARATOR} alert(1); //`,
+    };
+
+    expect(runCommand(showStopsCommand([tricky]))).toEqual([
+      { name: 'setStops', args: [[tricky]] },
+    ]);
+  });
+
+  it('showStopsCommand with no markers clears the map', () => {
+    expect(runCommand(showStopsCommand([]))).toEqual([{ name: 'setStops', args: [[]] }]);
+  });
+
+  it('showUserLocationCommand passes the two numbers', () => {
+    expect(runCommand(showUserLocationCommand(54.37, 18.61))).toEqual([
+      { name: 'showUserLocation', args: [54.37, 18.61] },
+    ]);
+  });
+
+  it.each([
+    ['showStopsCommand', showStopsCommand([MARKER])],
+    ['showUserLocationCommand', showUserLocationCommand(54.37, 18.61)],
+  ])('%s ends with "true;" (the Android WebView needs it)', (_name, command) => {
+    expect(command.endsWith(' true;')).toBe(true);
+  });
+});

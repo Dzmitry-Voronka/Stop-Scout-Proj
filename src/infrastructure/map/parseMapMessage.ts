@@ -1,11 +1,13 @@
 import { GeoBoundingBox } from '../../domain/value-objects/GeoBoundingBox';
 
 // What the app understands from the web page. Anything else is rejected.
+// MAP_UNAVAILABLE: the page could not load Leaflet (for example no internet).
 // MAP_MOVED with box null means "the visible area is not a valid rectangle": show no markers.
 export type MapMessage =
   | { type: 'MAP_MOVED'; box: GeoBoundingBox | null }
   | { type: 'ADD_FAVORITE'; stopId: number }
-  | { type: 'OPEN_STOP'; stopId: number };
+  | { type: 'OPEN_STOP'; stopId: number }
+  | { type: 'MAP_UNAVAILABLE' };
 
 // The page is not trusted: its text may be broken or made up, so nothing is used before it is checked.
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -57,6 +59,8 @@ export function parseMapMessage(text: string): MapMessage | null {
   switch (data.type) {
     case 'MAP_MOVED':
       return parseMapMoved(data);
+    case 'MAP_UNAVAILABLE':
+      return { type: 'MAP_UNAVAILABLE' };
     case 'ADD_FAVORITE':
     case 'OPEN_STOP':
       return isStopId(data.stopId) ? { type: data.type, stopId: data.stopId } : null;

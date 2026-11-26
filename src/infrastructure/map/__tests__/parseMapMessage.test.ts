@@ -67,6 +67,14 @@ describe('parseMapMessage', () => {
     });
   });
 
+  describe('MAP_UNAVAILABLE', () => {
+    it('is accepted and carries nothing else', () => {
+      expect(parseMapMessage(text({ type: 'MAP_UNAVAILABLE', stopId: 5, junk: true }))).toEqual({
+        type: 'MAP_UNAVAILABLE',
+      });
+    });
+  });
+
   describe.each(['ADD_FAVORITE', 'OPEN_STOP'] as const)('%s', (type) => {
     it('returns the stop id', () => {
       expect(parseMapMessage(text({ type, stopId: 1234 }))).toEqual({ type, stopId: 1234 });
