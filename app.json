@@ -1,16 +1,19 @@
 {
   "expo": {
-    "name": "Stop-Scout-Proj",
-    "slug": "Stop-Scout-Proj",
+    "name": "Stop Scout",
+    "slug": "stop-scout-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "stopscoutproj",
+    "scheme": "stopscout",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "pl.edu.pg.stopscout"
     },
     "android": {
+      "package": "pl.edu.pg.stopscout",
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -34,7 +37,13 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Stop Scout używa Twojej lokalizacji, aby pokazać Twoją pozycję na mapie."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
