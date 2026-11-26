@@ -24,6 +24,8 @@ const TILE_ATTRIBUTION = '&copy; OpenStreetMap contributors';
 const FAVORITE_BUTTON_LABEL = '☆ Ulubione';
 const DEPARTURES_BUTTON_LABEL = 'Odjazdy';
 
+// The radius of the blue dot that shows the user's position, in pixels.
+const USER_MARKER_RADIUS = 8;
 // The size of the round stop badge on the map, in pixels.
 const MARKER_SIZE = 32;
 // Unicode code points of the bus and the tram symbols (written as numbers to keep this file ASCII).
@@ -126,7 +128,7 @@ export const MAP_PAGE_SCRIPT = `
 
     window.showUserLocation = function (latitude, longitude) {
       userLayer.clearLayers();
-      L.circleMarker([latitude, longitude], { radius: 8 }).addTo(userLayer);
+      L.circleMarker([latitude, longitude], { radius: ${USER_MARKER_RADIUS} }).addTo(userLayer);
       map.setView([latitude, longitude], ${MAP_USER_ZOOM});
     };
 

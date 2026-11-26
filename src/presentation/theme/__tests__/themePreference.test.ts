@@ -5,6 +5,7 @@ import { ThemePreference } from '../../../domain/value-objects/ThemePreference';
 import {
   applyThemePreference,
   chooseThemePreference,
+  readThemePreference,
   restoreThemePreference,
 } from '../themePreference';
 
@@ -35,6 +36,33 @@ describe('applyThemePreference', () => {
 
     expect(setColorScheme).toHaveBeenCalledTimes(1);
     expect(setColorScheme).toHaveBeenCalledWith(expected);
+  });
+});
+
+describe('readThemePreference', () => {
+  it('returns the saved choice', async () => {
+    const repository = repositoryWith({ getPreference: jest.fn().mockResolvedValue('light') });
+
+    expect(await readThemePreference(repository)).toBe('light');
+  });
+
+  it('returns null instead of throwing when the choice can not be read', async () => {
+    const repository = repositoryWith({
+      getPreference: jest.fn().mockRejectedValue(new Error('database locked')),
+    });
+
+    expect(await readThemePreference(repository)).toBeNull();
+  });
+
+  it('does not change how the app looks', async () => {
+    const setColorScheme = jest.spyOn(Appearance, 'setColorScheme').mockImplementation(() => {});
+
+    await readThemePreference(
+      repositoryWith({ getPreference: jest.fn().mockResolvedValue('dark') }),
+    );
+
+    expect(setColorScheme).not.toHaveBeenCalled();
+    setColorScheme.mockRestore();
   });
 });
 

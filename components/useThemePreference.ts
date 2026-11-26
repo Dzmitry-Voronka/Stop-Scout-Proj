@@ -7,6 +7,7 @@ import {
 } from '@/src/domain/value-objects/ThemePreference';
 import {
   chooseThemePreference,
+  readThemePreference,
   restoreThemePreference,
 } from '@/src/presentation/theme/themePreference';
 
@@ -25,11 +26,10 @@ export function useThemePreference() {
   useEffect(() => {
     // If the screen closes before the answer arrives, the late answer is ignored.
     let cancelled = false;
-    void restoreThemePreference(container.themePreferenceRepository, () => undefined).then(
-      (saved) => {
-        if (!cancelled && saved !== null) setPreference(saved);
-      },
-    );
+    // Only reads the saved choice for the buttons; applying it is done once at app start.
+    void readThemePreference(container.themePreferenceRepository).then((saved) => {
+      if (!cancelled && saved !== null) setPreference(saved);
+    });
     return () => {
       cancelled = true;
     };
