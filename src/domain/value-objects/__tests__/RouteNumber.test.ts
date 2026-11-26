@@ -49,6 +49,13 @@ describe('RouteNumber', () => {
     });
   });
 
+  describe('toString', () => {
+    it('gives the line text, so a RouteNumber can be used inside a string', () => {
+      expect(`Linia ${RouteNumber.create(10177)}`).toBe('Linia 177');
+      expect(RouteNumber.create(null).toString()).toBe('?');
+    });
+  });
+
   describe('equality', () => {
     it('is equal by value, not by reference', () => {
       expect(RouteNumber.create(10177).equals(RouteNumber.create('177'))).toBe(true);
