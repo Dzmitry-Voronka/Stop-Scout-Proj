@@ -1,7 +1,8 @@
 import { Stop, StopVehicleType } from '../../../domain/entities/Stop';
 import { Coordinates } from '../../../domain/value-objects/Coordinates';
+import { GeoBoundingBox } from '../../../domain/value-objects/GeoBoundingBox';
 import { SqlDatabase } from '.././SqlDatabase';
-import { createTestDatabase } from '.././createTestDatabase';
+import { createLegacyTestDatabase, createTestDatabase } from '.././createTestDatabase';
 import { SqliteStopRepository } from '.././SqliteStopRepository';
 
 // These tests run our real SQL on a real SQLite engine (Node's, in memory), not on a mock.
@@ -139,6 +140,181 @@ describe('SqliteStopRepository', () => {
       await repository.saveStops([stop(1, "x'); DROP TABLE stops; --")]);
 
       expect((await repository.getAllStops())[0].stopName).toBe("x'); DROP TABLE stops; --");
+    });
+  });
+
+  describe('stops in a bounding box', () => {
+    // A box around the centre of Gdańsk: latitude 54.3 to 54.4, longitude 18.5 to 18.7.
+    const BOX = GeoBoundingBox.create({
+      minLat: 54.3,
+      maxLat: 54.4,
+      minLon: 18.5,
+      maxLon: 18.7,
+      zoomLevel: 16,
+    });
+
+    function stopAt(stopId: number, stopName: string, latitude: number, longitude: number): Stop {
+      return Stop.create({
+        stopId,
+        stopName,
+        coordinates: Coordinates.create(latitude, longitude),
+      });
+    }
+
+    async function idsInBox(box: GeoBoundingBox = BOX): Promise<number[]> {
+      return (await repository.getStopsInBoundingBox(box))
+        .map((s) => s.stopId)
+        .sort((a, b) => a - b);
+    }
+
+    it('returns the stops inside and leaves out the stops outside', async () => {
+      await repository.saveStops([
+        stopAt(1, 'Inside', 54.35, 18.6),
+        stopAt(2, 'South', 54.2, 18.6),
+        stopAt(3, 'North', 54.5, 18.6),
+        stopAt(4, 'West', 54.35, 18.4),
+        stopAt(5, 'East', 54.35, 18.8),
+      ]);
+
+      expect(await idsInBox()).toEqual([1]);
+    });
+
+    it('counts a stop exactly on the border and on the corners as inside', async () => {
+      await repository.saveStops([
+        stopAt(1, 'Corner south-west', 54.3, 18.5),
+        stopAt(2, 'Corner north-east', 54.4, 18.7),
+        stopAt(3, 'Edge', 54.3, 18.6),
+      ]);
+
+      expect(await idsInBox()).toEqual([1, 2, 3]);
+    });
+
+    it('leaves out a stop that is only just outside the border', async () => {
+      await repository.saveStops([
+        stopAt(1, 'Just south', 54.3 - 0.000001, 18.6),
+        stopAt(2, 'Just east', 54.35, 18.7 + 0.000001),
+      ]);
+
+      expect(await idsInBox()).toEqual([]);
+    });
+
+    it('returns an empty list when there are no stops in the area', async () => {
+      await repository.saveStops([stopAt(1, 'Far away', 50, 20)]);
+
+      expect(await repository.getStopsInBoundingBox(BOX)).toEqual([]);
+    });
+
+    it('returns an empty list when nothing is cached', async () => {
+      expect(await repository.getStopsInBoundingBox(BOX)).toEqual([]);
+    });
+
+    it('returns the stops sorted by name', async () => {
+      await repository.saveStops([
+        stopAt(1, 'Oliwa', 54.35, 18.6),
+        stopAt(2, 'Brzeźno', 54.36, 18.61),
+        stopAt(3, 'Jelitkowo', 54.37, 18.62),
+      ]);
+
+      const names = (await repository.getStopsInBoundingBox(BOX)).map((s) => s.stopName);
+
+      expect(names).toEqual(['Brzeźno', 'Jelitkowo', 'Oliwa']);
+    });
+
+    it('returns the whole stop with its post number, vehicle type and coordinates', async () => {
+      await repository.saveStops([
+        Stop.create({
+          stopId: 1013,
+          stopName: 'Dworzec Główny',
+          stopCode: '07',
+          vehicleType: 'bus',
+          coordinates: Coordinates.create(54.35, 18.6),
+        }),
+      ]);
+
+      const [found] = await repository.getStopsInBoundingBox(BOX);
+
+      expect(found.stopCode).toBe('07');
+      expect(found.vehicleType).toBe('bus');
+      expect(found.coordinates.equals(Coordinates.create(54.35, 18.6))).toBe(true);
+    });
+
+    it('does not look at the zoom level: that rule belongs to the caller', async () => {
+      await repository.saveStops([stopAt(1, 'Inside', 54.35, 18.6)]);
+      const zoomedOut = GeoBoundingBox.create({
+        minLat: 54.3,
+        maxLat: 54.4,
+        minLon: 18.5,
+        maxLon: 18.7,
+        zoomLevel: 3,
+      });
+
+      expect(await idsInBox(zoomedOut)).toEqual([1]);
+    });
+
+    it('uses a box that is only a point', async () => {
+      await repository.saveStops([
+        stopAt(1, 'Exactly here', 54.35, 18.6),
+        stopAt(2, 'Next to it', 54.35, 18.61),
+      ]);
+      const point = GeoBoundingBox.create({
+        minLat: 54.35,
+        maxLat: 54.35,
+        minLon: 18.6,
+        maxLon: 18.6,
+        zoomLevel: 18,
+      });
+
+      expect(await idsInBox(point)).toEqual([1]);
+    });
+
+    describe('the index', () => {
+      // The plan SQLite makes for the query this repository really sends.
+      async function planFor(db: SqlDatabase): Promise<string> {
+        let sentSql = '';
+        let sentParams: (string | number | null)[] = [];
+        const spying: SqlDatabase = {
+          ...db,
+          getAllAsync: async <T>(source: string, params: (string | number | null)[]) => {
+            sentSql = source;
+            sentParams = params;
+            return db.getAllAsync<T>(source, params);
+          },
+        };
+        await new SqliteStopRepository(async () => spying).getStopsInBoundingBox(BOX);
+        const plan = await db.getAllAsync<{ detail: string }>(
+          `EXPLAIN QUERY PLAN ${sentSql}`,
+          sentParams,
+        );
+        return plan.map((row) => row.detail).join(' | ');
+      }
+
+      it('makes SQLite search the index and not read the whole table', async () => {
+        // Many stops, so the plan is made for a real table.
+        await repository.saveStops(
+          Array.from({ length: 300 }, (_, i) =>
+            stopAt(i + 1, `Stop ${i + 1}`, 54.2 + (i % 40) / 100, 18.4 + (i % 30) / 100),
+          ),
+        );
+
+        const plan = await planFor(database);
+
+        expect(plan).toContain('USING INDEX idx_stops_coords');
+        // The range on the latitude (the first column of the index) is what SQLite jumps to.
+        expect(plan).toContain('stopLat>?');
+        expect(plan).not.toContain('SCAN stops');
+      });
+
+      it('would read the whole table without the index (so the check above can fail)', async () => {
+        const withoutIndex = createLegacyTestDatabase();
+        await withoutIndex.execAsync(
+          'ALTER TABLE stops ADD COLUMN stopCode TEXT; ALTER TABLE stops ADD COLUMN stopType TEXT;',
+        );
+
+        const plan = await planFor(withoutIndex);
+
+        expect(plan).toContain('SCAN stops');
+        expect(plan).not.toContain('idx_stops_coords');
+      });
     });
   });
 

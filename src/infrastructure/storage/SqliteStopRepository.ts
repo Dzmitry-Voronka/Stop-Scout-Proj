@@ -1,5 +1,6 @@
 import { Stop } from '../../domain/entities/Stop';
 import { IStopRepository } from '../../domain/repositories/IStopRepository';
+import { GeoBoundingBox } from '../../domain/value-objects/GeoBoundingBox';
 import { SqliteStopRowDto } from './dto/SqliteStopRowDto';
 import { SqliteStopMapper } from './mappers/SqliteStopMapper';
 import { SqlDatabase, SqlParam } from './SqlDatabase';
@@ -9,6 +10,15 @@ import { getDatabase } from './SqliteDatabase';
 const SELECT_STOPS = `
   SELECT stopId, stopName, stopDesc, stopCode, stopType, stopLat, stopLon
   FROM stops
+  ORDER BY stopName
+`;
+// BETWEEN includes both ends, so a stop exactly on the border is inside. The index
+// idx_stops_coords (stopLat, stopLon) makes the range on the latitude fast.
+const SELECT_STOPS_IN_BOX = `
+  SELECT stopId, stopName, stopDesc, stopCode, stopType, stopLat, stopLon
+  FROM stops
+  WHERE stopLat BETWEEN ? AND ?
+    AND stopLon BETWEEN ? AND ?
   ORDER BY stopName
 `;
 const INSERT_STOP = `
@@ -57,6 +67,17 @@ export class SqliteStopRepository implements IStopRepository {
         await database.runAsync(INSERT_STOP, stopParams(SqliteStopMapper.toRow(stop)));
       }
     });
+  }
+
+  async getStopsInBoundingBox(box: GeoBoundingBox): Promise<Stop[]> {
+    const database = await this.openDatabase();
+    const rows = await database.getAllAsync<SqliteStopRowDto>(SELECT_STOPS_IN_BOX, [
+      box.minLat,
+      box.maxLat,
+      box.minLon,
+      box.maxLon,
+    ]);
+    return rows.map(SqliteStopMapper.toStop);
   }
 
   async getFavorites(userId: string): Promise<Stop[]> {

@@ -82,6 +82,70 @@ describe('migrateDatabase', () => {
     expect(await database.getAllAsync('SELECT stopId FROM stops', [])).toEqual([]);
   });
 
+  describe('version 3 (the coordinates index)', () => {
+    async function indexNames(db: SqlDatabase = database): Promise<string[]> {
+      const rows = await db.getAllAsync<{ name: string }>('PRAGMA index_list(stops)', []);
+      return rows.map((r) => r.name);
+    }
+
+    // The database as it is after version 2 and before version 3.
+    async function atVersionTwo(): Promise<void> {
+      const versionTwo = MIGRATIONS.find((m) => m.version === 2);
+      await database.execAsync(versionTwo?.sql ?? '');
+      await database.execAsync('PRAGMA user_version = 2');
+    }
+
+    it('creates the index on the stop coordinates', async () => {
+      await migrateDatabase(database);
+
+      expect(await indexNames()).toContain('idx_stops_coords');
+    });
+
+    it('covers the latitude first and then the longitude', async () => {
+      await migrateDatabase(database);
+
+      const columns = await database.getAllAsync<{ seqno: number; name: string }>(
+        'PRAGMA index_info(idx_stops_coords)',
+        [],
+      );
+
+      expect(columns.sort((a, b) => a.seqno - b.seqno).map((c) => c.name)).toEqual([
+        'stopLat',
+        'stopLon',
+      ]);
+    });
+
+    it('has no such index before the migration', async () => {
+      expect(await indexNames()).not.toContain('idx_stops_coords');
+    });
+
+    it('keeps the cached stops when it runs on a version 2 database', async () => {
+      await atVersionTwo();
+      await database.runAsync(
+        'INSERT INTO stops (stopId, stopName, stopCode, stopLat, stopLon) VALUES (?, ?, ?, ?, ?)',
+        [7, 'Cached', '03', 54.35, 18.64],
+      );
+
+      await migrateDatabase(database);
+
+      expect(await database.getAllAsync('SELECT stopId FROM stops', [])).toHaveLength(1);
+      expect(await indexNames()).toContain('idx_stops_coords');
+      expect(await versionOf()).toBe(LATEST_VERSION);
+    });
+
+    it('can run twice without an error', async () => {
+      await migrateDatabase(database);
+
+      await expect(migrateDatabase(database)).resolves.toBeUndefined();
+    });
+
+    it('is part of a database opened the normal way', async () => {
+      const fresh = await createTestDatabase();
+
+      expect(await indexNames(fresh)).toContain('idx_stops_coords');
+    });
+  });
+
   it('does not run twice: stops saved after the first run are kept', async () => {
     await migrateDatabase(database);
     await database.runAsync(

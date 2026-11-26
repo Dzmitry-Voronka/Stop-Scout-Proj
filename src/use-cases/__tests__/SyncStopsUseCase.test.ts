@@ -17,6 +17,7 @@ function stopRepositoryWith(cached: Stop[]): IStopRepository {
   return {
     getAllStops: jest.fn().mockResolvedValue(cached),
     saveStops: jest.fn().mockResolvedValue(undefined),
+    getStopsInBoundingBox: jest.fn(),
     getFavorites: jest.fn(),
     saveFavorite: jest.fn(),
     removeFavorite: jest.fn(),

@@ -54,4 +54,13 @@ export const MIGRATIONS: Migration[] = [
       DELETE FROM stops;
     `,
   },
+  {
+    version: 3,
+    // The map asks for the stops inside a rectangle (a range on the latitude and on the longitude).
+    // The index lets SQLite jump to that range instead of reading every stop. No data changes, so
+    // the stop cache is kept.
+    sql: `
+      CREATE INDEX IF NOT EXISTS idx_stops_coords ON stops (stopLat, stopLon);
+    `,
+  },
 ];
