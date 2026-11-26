@@ -11,6 +11,7 @@ import { ExpoCryptoIdGenerator } from '../infrastructure/security/ExpoCryptoIdGe
 import { SqliteAuthRepository } from '../infrastructure/storage/SqliteAuthRepository';
 import { SqliteStopRepository } from '../infrastructure/storage/SqliteStopRepository';
 import { GetLiveDeparturesUseCase } from '../use-cases/GetLiveDeparturesUseCase';
+import { GetStopsInAreaUseCase } from '../use-cases/GetStopsInAreaUseCase';
 import { LoginUserUseCase } from '../use-cases/LoginUserUseCase';
 import { RegisterUserUseCase } from '../use-cases/RegisterUserUseCase';
 import { SyncStopsUseCase } from '../use-cases/SyncStopsUseCase';
@@ -29,6 +30,7 @@ export class AppContainer {
   private loginUserUseCaseInstance?: LoginUserUseCase;
   private syncStopsUseCaseInstance?: SyncStopsUseCase;
   private liveDeparturesUseCaseInstance?: GetLiveDeparturesUseCase;
+  private stopsInAreaUseCaseInstance?: GetStopsInAreaUseCase;
 
   get authRepository(): IAuthRepository {
     this.authRepositoryInstance ??= new SqliteAuthRepository();
@@ -88,6 +90,11 @@ export class AppContainer {
   get liveDeparturesUseCase(): GetLiveDeparturesUseCase {
     this.liveDeparturesUseCaseInstance ??= new GetLiveDeparturesUseCase(this.ztmApiRepository);
     return this.liveDeparturesUseCaseInstance;
+  }
+
+  get stopsInAreaUseCase(): GetStopsInAreaUseCase {
+    this.stopsInAreaUseCaseInstance ??= new GetStopsInAreaUseCase(this.stopRepository);
+    return this.stopsInAreaUseCaseInstance;
   }
 }
 
