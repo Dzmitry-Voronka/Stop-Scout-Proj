@@ -2,13 +2,18 @@ import { SymbolView } from 'expo-symbols';
 import { Tabs } from 'expo-router';
 
 import Colors from '@/constants/Colors';
+import HeaderBackButton from '@/components/HeaderBackButton';
 import { useColorScheme } from '@/components/useColorScheme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: Colors[colorScheme].tint }}>
+    // "history": Back returns to the screen the user came from (the list, the map or the account).
+    <Tabs
+      backBehavior="history"
+      screenOptions={{ tabBarActiveTintColor: Colors[colorScheme].tint }}
+    >
       <Tabs.Screen
         name="index"
         options={{
@@ -34,6 +39,11 @@ export default function TabLayout() {
             />
           ),
         }}
+      />
+      {/* A tab screen that has no button in the bar: it opens from a stop, and the bar stays visible. */}
+      <Tabs.Screen
+        name="stop/[stopId]"
+        options={{ href: null, title: 'Odjazdy', headerLeft: () => <HeaderBackButton /> }}
       />
       <Tabs.Screen
         name="account"

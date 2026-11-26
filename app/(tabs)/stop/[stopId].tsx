@@ -22,8 +22,19 @@ type ScreenState =
   | { status: 'ready'; departures: Departure[] };
 
 export default function StopDeparturesScreen() {
+  const { stopId, name } = useLocalSearchParams<{ stopId: string; name?: string }>();
+  // A tab screen is reused when another stop is opened (a stack screen would be created again).
+  // The key makes a new stop start from a clean state, so old departures are never shown for it.
+  return <StopDepartures key={stopId} stopIdParam={stopId} name={name} />;
+}
+
+interface StopDeparturesProps {
+  stopIdParam: string;
+  name?: string;
+}
+
+function StopDepartures({ stopIdParam, name }: StopDeparturesProps) {
   const colors = Colors[useColorScheme()];
-  const { stopId: stopIdParam, name } = useLocalSearchParams<{ stopId: string; name?: string }>();
   const stopId = Number(stopIdParam);
   const isValidStop = Number.isInteger(stopId) && stopId > 0;
 

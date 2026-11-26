@@ -13,13 +13,9 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      {/* The departures screen is inside the tabs, so the tab bar never disappears. */}
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        {/* Without a back title, iOS shows the internal name of the previous route: "(tabs)". */}
-        <Stack.Screen
-          name="stop/[stopId]"
-          options={{ title: 'Odjazdy', headerBackTitle: 'Wróć' }}
-        />
       </Stack>
       {/* "auto": light clock on a dark screen and the other way round, so it is always readable. */}
       <StatusBar style="auto" />
