@@ -48,6 +48,17 @@
         {
           "locationWhenInUsePermission": "Stop Scout używa Twojej lokalizacji, aby pokazać Twoją pozycję na mapie."
         }
+      ],
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
+          }
+        }
       ]
     ],
     "experiments": {
