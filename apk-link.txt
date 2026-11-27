@@ -1,0 +1,25 @@
+Stop Scout - Stage III (Etap III)
+Student: Dzmitry Varonin, index 81138
+
+The installable Android app (APK) is too big to attach on Moodle (about 100 MB),
+so it is available by these links.
+
+1) Install page of the build (open it on an Android phone, tap "Install"):
+   https://expo.dev/accounts/dzmitryvaronin/projects/stop-scout-mobile/builds/6f2f4330-8298-4084-8f09-8e3bcea59740
+
+2) Direct download of the APK file (105 638 839 bytes, no login needed):
+   https://expo.dev/artifacts/eas/PLIn6Mw-zN99FW52T1Leqk2q0vchIxQ6yccgXQ7Bfco.apk
+
+Build details (EAS Build, from "eas build --platform android --profile preview"):
+   Build id:       6f2f4330-8298-4084-8f09-8e3bcea59740
+   Status:         finished (2026-11-27, 02:18)
+   Profile:        preview (APK)   Distribution: internal
+   App id:         pl.edu.pg.stopscout   Version: 1.0.0   Expo SDK: 58
+   Source commit:  e97ef2d7c9a00b6c2e23ac750bf6d0097672389b
+
+How to install: open a link on the Android phone, download the APK and allow the
+installation from this source when Android asks. The app runs without Metro or a
+computer (it is a release build with the JavaScript bundle inside).
+
+Tested on: OnePlus Nord CE 2 Lite 5G (CPH2409), Android 12.
+

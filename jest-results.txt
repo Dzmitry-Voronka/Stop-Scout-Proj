@@ -1,0 +1,879 @@
+Stop Scout - Jest results
+Run: 2026-11-27 02:46
+Code: git commit e97ef2d (the same commit the APK was built from)
+Command: npx jest --verbose --reporters=default
+
+PASS src/presentation/navigation/__tests__/stopIdsParam.test.ts
+  formatStopIds
+    ✓ joins the ids with commas (2 ms)
+    ✓ writes one id without a comma
+  parseStopIds
+    ✓ reads one id (1 ms)
+    ✓ reads several ids in the given order
+    ✓ gives back what formatStopIds wrote
+    ✓ keeps an id only once
+    ✓ rejects nothing
+    ✓ rejects an empty text
+    ✓ rejects spaces
+    ✓ rejects text (1 ms)
+    ✓ rejects a decimal number
+    ✓ rejects a negative number
+    ✓ rejects zero
+    ✓ rejects a plus sign
+    ✓ rejects an exponent
+    ✓ rejects a space inside
+    ✓ rejects a missing id
+    ✓ rejects a trailing comma
+    ✓ rejects a leading comma
+    ✓ rejects one bad id among good ones
+    ✓ rejects a number that is too big to be exact
+    ✓ rejects a different separator
+    ✓ allows at most 30 posts
+    ✓ accepts the longest allowed list and rejects a longer one (1 ms)
+
+PASS src/domain/entities/__tests__/StopGroup.test.ts
+  StopGroup
+    ✓ is equal to another group with the same id
+    create
+      ✓ rejects an empty list of posts (2 ms)
+      ✓ is identified by the smallest post id
+      ✓ takes the name of the first visible post (1 ms)
+      ✓ orders the posts by their number, so "2" comes before "10"
+      ✓ puts a post without a number after the numbered ones, and keeps equal ones in id order (5 ms)
+      ✓ does not change the list it was given (1 ms)
+    displayed posts
+      ✓ shows only the numbered posts when there are some
+      ✓ still keeps the post without a number among all posts, for its departures
+      ✓ shows every post when none has a number
+    contains
+      ✓ knows its own posts and no others
+    vehicleType
+      ✓ for the posts ["bus", "bus"] it is bus
+      ✓ for the posts ["tram"] it is tram
+      ✓ for the posts ["bus", "tram"] it is bus-and-tram
+      ✓ for the posts ["bus-and-tram"] it is bus-and-tram
+      ✓ for the posts ["bus-and-tram", "bus"] it is bus-and-tram
+      ✓ is not known when no visible post says it
+      ✓ ignores the type of a hidden post
+  groupStops
+    ✓ uses a radius of 300 metres
+    ✓ merges posts with the same name that stand close together
+    ✓ keeps posts with different names apart
+    ✓ ignores the case of the name (1 ms)
+    ✓ keeps apart posts with the same name that stand more than 300 m from each other
+    ✓ keeps a post exactly on the border inside
+    ✓ chains posts: each 250 m from the next is one stop even if the ends are far apart
+    ✓ gives the same result whatever the order of the posts
+    ✓ makes two stops of one name that stand in different places
+    ✓ keeps the order of the input, so a list sorted by name stays sorted
+    ✓ keeps the input order even when one name stands in two places with another name between (1 ms)
+    ✓ puts a stop with an earlier first post before a stop with a later one
+    ✓ returns nothing for no posts
+    ✓ puts every post into exactly one group
+
+PASS src/use-cases/__tests__/searchStopGroups.test.ts
+  searchStopGroups
+    ✓ has one stop for the two posts of "Dworzec Główny" (2 ms)
+    ✓ keeps every stop for an empty query
+    ✓ keeps every stop for a query of spaces only (1 ms)
+    ✓ finds a stop by a part of its name
+    ✓ finds a stop by a part of a word, so results appear while typing
+    ✓ finds a stop by its description when the name does not match
+    ✓ ignores upper and lower case
+    ✓ ignores spaces around the query
+    ✓ finds Polish letters typed without the marks
+    ✓ finds the letter ł typed as l (1 ms)
+    ✓ finds Polish letters typed with the marks, in lower and in upper case
+    ✓ treats ą and a as the same letter
+    ✓ treats ć and c as the same letter
+    ✓ treats ę and e as the same letter
+    ✓ treats ł and l as the same letter
+    ✓ treats ń and n as the same letter
+    ✓ treats ó and o as the same letter
+    ✓ treats ś and s as the same letter
+    ✓ treats ź and z as the same letter
+    ✓ treats ż and z as the same letter (1 ms)
+    ✓ returns every match, not only the first
+    ✓ finds a stop by the number of one of its posts
+    ✓ finds a stop by name together with a post number
+    ✓ does not find a post number that the stop does not have
+    ✓ does not care about the order of the words
+    ✓ needs every word to match
+    ✓ ignores extra spaces between the words
+    ✓ returns an empty list when nothing matches
+    ✓ works for a stop that has no description
+    ✓ works for a list of no stops
+    ✓ returns the same stop objects that went into the index, in the same order
+    ✓ does not change the index it was given
+    ✓ finds the hidden description of a second post too (1 ms)
+
+PASS src/use-cases/__tests__/GetStopGroupDeparturesUseCase.test.ts
+  GetStopGroupDeparturesUseCase
+    ✓ merges the departures of all posts, earliest first (2 ms)
+    ✓ says from which post each departure leaves
+    ✓ has no post for a departure whose post is not cached, and still shows it (1 ms)
+    ✓ returns the cached posts, so the screen can show their numbers
+    ✓ asks for the posts once, and asks the repository with exactly the given ids
+    ✓ loads every post with the single-post use case (so its 2 minute rule is used) (1 ms)
+    ✓ asks for a post only once when its id is given twice
+    ✓ keeps the order of the posts for departures at the same time
+    ✓ returns an empty answer for no ids, without asking anything
+    ✓ returns an empty list of departures when no post has any
+    ✓ passes on the error when one post can not be loaded (all or nothing) (1 ms)
+    ✓ passes on an error of the local cache
+
+PASS components/__tests__/describeStop.test.ts
+  stopTitle
+    ✓ adds the post number to the name (2 ms)
+    ✓ is only the name without a post number
+  describeStopGroup
+    ✓ lists the post numbers of a stop with two posts
+    ✓ says "słupek" for one post
+    ✓ lists the posts in number order (5 ms)
+    ✓ puts the hint from the description first, when it differs from the name
+    ✓ leaves out a description that only repeats the name
+    ✓ adds the vehicle of the visible posts
+    ✓ does not show a post without a number when there are numbered posts
+    ✓ shows the ids when no post has a number (9 ms)
+  describePost
+    ✓ says the number of the post
+    ✓ says nothing for a post without a number
+
+PASS src/use-cases/__tests__/RegisterUserUseCase.test.ts
+  RegisterUserUseCase
+    ✓ creates a user with a generated id and the trimmed username
+    ✓ stores the hash and never the plain password (4 ms)
+    invalid input
+      ✓ rejects username "" with password "secret" and saves nothing (1 ms)
+      ✓ rejects username "   " with password "secret" and saves nothing
+      ✓ rejects username "dzmitry" with password "abc" and saves nothing
+      ✓ rejects username "dzmitry" with password "" and saves nothing
+      ✓ accepts a password of exactly 4 characters
+    duplicate username
+      ✓ rejects an existing username and saves nothing (1 ms)
+      ✓ reports a username taken in the meantime (race) with the same message
+      ✓ does not hide other storage errors (1 ms)
+      ✓ looks the username up trimmed
+
+PASS src/infrastructure/api/__tests__/ZtmApiClient.test.ts
+  ZtmApiClient
+    fetchDepartures
+      ✓ asks the departures endpoint for the given stop (5 ms)
+      ✓ maps the departures to domain objects
+      ✓ returns an empty list when the stop has no departures (1 ms)
+      ✓ skips a malformed departure and keeps the others
+    fetchStopsFromApi
+      ✓ maps the stops of today
+      ✓ uses today's entry and not the first one (1 ms)
+      ✓ falls back to the first entry when today is not in the file
+      ✓ gives a stop without a name its description as the name
+    failures
+      ✓ reports a server error as a bad response
+      ✓ reports an unreadable body as a bad response (1 ms)
+      ✓ reports an unexpected departures body {} as a bad response
+      ✓ reports an unexpected departures body {"departures": "nope"} as a bad response
+      ✓ reports an unexpected departures body null as a bad response
+      ✓ reports an unexpected departures body [] as a bad response (1 ms)
+      ✓ reports an unexpected stops body {} as a bad response
+      ✓ reports an unexpected stops body {"2026-11-10": [Object]} as a bad response
+      ✓ reports an unexpected stops body null as a bad response
+      ✓ reports a failed connection as offline
+      ✓ throws a ZtmApiError so the screen can choose its own message
+    timeouts
+      ✓ gives up on departures after 15 seconds (1 ms)
+      ✓ does not give up on departures before 15 seconds (1 ms)
+      ✓ waits longer for the large stop list (60 seconds)
+
+PASS src/presentation/map/__tests__/mapPage.test.ts
+  map page script
+    the map
+      ✓ uses the values from the handout (1 ms)
+      ✓ starts over Gdańsk at the start zoom (1 ms)
+      ✓ uses OpenStreetMap tiles, the maximum zoom and the licence text
+    reporting the visible area
+      ✓ reports the starting area once, in a form the app accepts
+      ✓ waits for the map to stop moving, then reports only the last position (1 ms)
+      ✓ reports a longitude beyond 180 as it is; the app turns it into "no markers"
+    stop markers
+      ✓ puts a marker on each stop (1 ms)
+      ✓ removes only the markers whose stops left the list
+      ✓ keeps the marker of a stop that is still in the list (an open popup stays open)
+      ✓ draws a stop again when it comes back into view
+      ✓ clears all markers when the list is empty
+      ✓ shows the title and two buttons in the popup
+      ✓ sends only the type and the stop id when a popup button is pressed
+      ✓ keeps a stop name that looks like HTML as plain text
+      the pin on the map
+        ✓ draws the right pictogram for the vehicle type "bus" (1 ms)
+        ✓ draws the right pictogram for the vehicle type "tram"
+        ✓ draws the right pictogram for the vehicle type "bus-and-tram"
+        ✓ draws the right pictogram for the vehicle type null
+        ✓ draws exactly one pictogram
+        ✓ draws a bus for a vehicle type it does not know, and never the strange text itself (1 ms)
+        ✓ is an image from a data address, so the pins need nothing from the internet (17 ms)
+        ✓ shows the post number in a badge (1 ms)
+        ✓ shows no badge for a post without a number (2 ms)
+        ✓ keeps a number that looks like HTML as plain text
+        ✓ uses its own class, so Leaflet does not draw its white square behind the pin
+        ✓ has its tip on the stop and opens the popup above the pin
+        ✓ gives every stop its own pin (1 ms)
+    user location
+      ✓ shows a point and moves the map to it at the user zoom (1 ms)
+      ✓ keeps only the newest point
+    when Leaflet did not load
+      ✓ tells the app that the map is unavailable, and only that
+      ✓ still accepts the commands without failing
+  buildMapHtml
+    ✓ loads Leaflet 1.9.4 from unpkg, with integrity hashes
+    ✓ has the map container and the page script
+    ✓ styles the pin and its number badge
+    ✓ fits the phone screen
+  commands from the app to the page
+    ✓ showStopsCommand hands the markers to setStops unchanged
+    ✓ showStopsCommand survives a title that tries to break out of the text
+    ✓ showStopsCommand with no markers clears the map
+    ✓ showUserLocationCommand passes the two numbers
+    ✓ showStopsCommand ends with "true;" (the Android WebView needs it)
+    ✓ showUserLocationCommand ends with "true;" (the Android WebView needs it)
+
+PASS src/domain/entities/__tests__/User.test.ts
+  User
+    ✓ keeps the given values
+    ✓ trims the username
+    ✓ rejects an empty id "" (2 ms)
+    ✓ rejects an empty id "   "
+    ✓ rejects an empty username ""
+    ✓ rejects an empty username "   "
+    ✓ rejects an empty password hash
+    ✓ is the same user when the id matches, even if the username differs (1 ms)
+    ✓ is a different user when the id differs
+
+PASS src/store/__tests__/createAppStore.test.ts
+  createAppStore
+    user
+      ✓ starts with nobody logged in (1 ms)
+      ✓ keeps the id and username of the user, and not the password hash (1 ms)
+      ✓ clears the user, the favorites and the message on logout
+    loadFavorites
+      ✓ loads the favorites of the logged-in user (1 ms)
+      ✓ does nothing when nobody is logged in
+      ✓ keeps the list and shows a message when loading fails
+      ✓ ignores the answer when the user logged out while it was loading
+    addFavoriteOptimistic
+      ✓ shows the favorite at once, before the save has finished
+      ✓ saves the favorite for the logged-in user in the background (1 ms)
+      ✓ keeps the favorite and shows no message when the save works
+      ✓ rolls back and tells the user when the save fails
+      ✓ does not show the raw error text
+      ✓ undoes only the failed stop when two changes overlap
+      ✓ does not add a stop that is already a favorite
+      ✓ does nothing when nobody is logged in
+      ✓ leaves the next user's list alone when the failure comes after a logout (1 ms)
+      ✓ clears an old message when a new change starts
+    removeFavoriteOptimistic
+      ✓ removes the favorite at once, before the database has finished
+      ✓ removes it from the database for the logged-in user
+      ✓ puts the favorite back and tells the user when removing fails
+      ✓ does nothing for a stop that is not a favorite
+      ✓ does nothing when nobody is logged in
+    clearFavoritesError
+      ✓ removes the message (1 ms)
+
+PASS src/domain/value-objects/__tests__/Coordinates.test.ts
+  Coordinates
+    valid input
+      ✓ keeps the latitude and longitude (1 ms)
+      ✓ accepts the edge values -90, -180
+      ✓ accepts the edge values 90, 180
+      ✓ accepts the edge values 0, 0
+    invalid latitude
+      ✓ rejects 90.0001 (1 ms)
+      ✓ rejects -90.0001
+      ✓ rejects 1000 (1 ms)
+      ✓ rejects NaN
+      ✓ rejects Infinity
+      ✓ rejects -Infinity
+    invalid longitude
+      ✓ rejects 180.0001
+      ✓ rejects -180.0001
+      ✓ rejects 1000
+      ✓ rejects NaN (1 ms)
+      ✓ rejects Infinity
+      ✓ rejects -Infinity
+    accuracy
+      ✓ is unknown (null) when none is given
+      ✓ keeps a GPS accuracy in metres
+      ✓ accepts an accuracy of exactly 0
+      ✓ turns the unusable accuracy -1 into "unknown" and keeps the position
+      ✓ turns the unusable accuracy NaN into "unknown" and keeps the position
+      ✓ turns the unusable accuracy Infinity into "unknown" and keeps the position
+      ✓ turns the unusable accuracy -Infinity into "unknown" and keeps the position
+      ✓ does not make two measurements of one place different
+    distanceToInMeters
+      ✓ is about 11.4 km from Gdańsk Główny to Sopot
+      ✓ is 0 between a place and itself
+      ✓ is the same in both directions
+      ✓ is 111195 m for one degree along the equator
+      ✓ is shorter along a parallel far from the equator (a degree of longitude shrinks)
+      ✓ is about 111 m for 0.001 degrees of latitude
+      ✓ works for opposite points of the Earth (half of its circumference)
+      ✓ does not give NaN for opposite points where rounding pushes the formula above 1
+      ✓ works across the poles and the date line without a NaN
+    equality
+      ✓ is equal by value, not by reference
+      ✓ is not equal when the latitude differs
+      ✓ is not equal when the longitude differs
+
+PASS src/use-cases/__tests__/SyncStopsUseCase.test.ts
+  SyncStopsUseCase
+    when the cache has stops
+      ✓ returns the cached stops
+      ✓ does not call the API and does not save anything
+    when the cache is empty
+      ✓ downloads the stops, saves them and returns them
+      ✓ passes an API error on and saves nothing (1 ms)
+
+PASS src/domain/entities/__tests__/Stop.test.ts
+  Stop
+    creation
+      ✓ keeps the given values
+      ✓ trims the name
+      ✓ works without a description
+      ✓ keeps the post number and the vehicle type
+      ✓ trims the post number
+      ✓ treats a blank post number "" as no post number (1 ms)
+      ✓ treats a blank post number "   " as no post number
+      ✓ works without a post number and a vehicle type
+    invalid id
+      ✓ rejects 0 (1 ms)
+      ✓ rejects -5
+      ✓ rejects 1.5 (1 ms)
+      ✓ rejects NaN
+      ✓ rejects Infinity
+    invalid name
+      ✓ rejects ""
+      ✓ rejects "   "
+    distanceToInMeters
+      ✓ is the distance from the stop to a point
+      ✓ is 0 for the point where the stop is
+    identity
+      ✓ is the same stop when the id matches, even if the name differs
+      ✓ is a different stop when the id differs
+
+PASS src/infrastructure/storage/mappers/__tests__/SqliteStopMapper.test.ts
+  SqliteStopMapper
+    toStop
+      ✓ maps a complete row
+      ✓ turns a NULL description into "no description"
+      ✓ maps the post number and the vehicle type (1 ms)
+      ✓ turns NULL into "no post number" and "no vehicle type"
+      ✓ understands the stored vehicle type "bus"
+      ✓ understands the stored vehicle type "tram"
+      ✓ understands the stored vehicle type "bus-and-tram"
+      ✓ ignores a stored vehicle type that is "trolleybus"
+      ✓ ignores a stored vehicle type that is ""
+      ✓ ignores a stored vehicle type that is "constructor"
+      ✓ rejects a row with impossible coordinates (1 ms)
+    toRow
+      ✓ turns a missing description into NULL
+      ✓ writes NULL for a missing post number and vehicle type
+      ✓ gives back the same row it was built from
+
+PASS src/presentation/map/__tests__/parseMapMessage.test.ts
+  parseMapMessage
+    MAP_MOVED
+      ✓ returns the visible area as a GeoBoundingBox
+      ✓ accepts a fractional zoom (pinch zoom gives values like 15.5)
+      ✓ returns box null (no markers) for a longitude above 180 (map panned around the world)
+      ✓ returns box null (no markers) for a longitude below -180
+      ✓ returns box null (no markers) for a latitude above 90
+      ✓ returns box null (no markers) for corners in the wrong order
+      ✓ returns box null (no markers) for a negative zoom
+      ✓ rejects a missing field
+      ✓ rejects text instead of a number
+      ✓ rejects null (1 ms)
+      ✓ rejects a missing zoom
+      ✓ rejects NaN, which JSON turns into null, and Infinity, which a huge number becomes
+    MAP_UNAVAILABLE
+      ✓ is accepted and carries nothing else
+    ADD_FAVORITE
+      ✓ returns the stop id
+      ✓ rejects a missing id
+      ✓ rejects an id as text
+      ✓ rejects zero
+      ✓ rejects a negative id
+      ✓ rejects a fractional id (1 ms)
+      ✓ rejects null
+      ✓ ignores extra fields, so a name or position from the page is never used
+    OPEN_STOP
+      ✓ returns the stop id
+      ✓ rejects a missing id
+      ✓ rejects an id as text
+      ✓ rejects zero
+      ✓ rejects a negative id
+      ✓ rejects a fractional id
+      ✓ rejects null
+      ✓ ignores extra fields, so a name or position from the page is never used
+    text that is not a message
+      ✓ rejects broken JSON
+      ✓ rejects an empty string
+      ✓ rejects plain text
+      ✓ rejects null
+      ✓ rejects a number
+      ✓ rejects a string
+      ✓ rejects an array
+      ✓ rejects an unknown type
+      ✓ rejects an unknown type with valid bounds
+      ✓ rejects a wrong-case type with valid bounds
+      ✓ rejects a missing type
+      ✓ rejects a type in the wrong case (1 ms)
+      ✓ rejects a type that is not text
+
+PASS src/infrastructure/security/__tests__/BcryptPasswordHasher.hermes.test.ts
+  without any crypto module (like Hermes)
+    ✓ bcryptjs alone cannot even create a salt (218 ms)
+    ✓ works with our hasher, which supplies the random bytes (306 ms)
+
+PASS src/domain/value-objects/__tests__/DepartureDelay.test.ts
+  DepartureDelay
+    on time
+      ✓ is on time for null (1 ms)
+      ✓ is on time for undefined
+      ✓ is on time for 0
+      ✓ is on time for -30
+      ✓ is on time for NaN (1 ms)
+      ✓ is on time for Infinity
+      ✓ treats a fraction below one second as on time
+    minor delay
+      ✓ starts at 1 second
+      ✓ shows seconds, for example +90s
+      ✓ still is minor at 119 seconds and does not pulse
+    major delay
+      ✓ starts at 120 seconds and pulses (1 ms)
+      ✓ rounds minutes down
+      ✓ shows +3 min for 200 seconds
+    equality
+      ✓ is equal by value
+      ✓ treats null and a negative delay as equal
+      ✓ is not equal for different delays
+
+PASS src/presentation/theme/__tests__/themePreference.test.ts
+  applyThemePreference
+    ✓ turns "system" into the Appearance value "auto" (116 ms)
+    ✓ turns "light" into the Appearance value "light"
+    ✓ turns "dark" into the Appearance value "dark"
+  readThemePreference
+    ✓ returns the saved choice (1 ms)
+    ✓ returns null instead of throwing when the choice can not be read
+    ✓ does not change how the app looks
+  restoreThemePreference
+    ✓ applies the saved choice and returns it
+    ✓ applies the default when nothing was saved
+    ✓ changes nothing and does not throw when the saved choice can not be read
+  chooseThemePreference
+    ✓ applies the choice and saves it
+    ✓ applies the choice before the save is finished
+    ✓ still applies the choice when saving fails, and says it was not saved (1 ms)
+
+PASS src/infrastructure/location/__tests__/ExpoLocationService.test.ts
+  ExpoLocationService
+    a position that works
+      ✓ returns the coordinates with their accuracy (3 ms)
+      ✓ asks for the permission before it reads the position (1 ms)
+      ✓ asks for a balanced accuracy
+      ✓ treats an accuracy of null as unknown (1 ms)
+      ✓ treats an accuracy of -1 as unknown (18 ms)
+      ✓ leaves no timer running after the position arrived (23 ms)
+    permission
+      ✓ reports "permission-denied" when the user refuses (1 ms)
+      ✓ does not read the position when the permission is refused (1 ms)
+    failures
+      ✓ reports "unavailable" when location services are switched off
+      ✓ reports "unavailable" when the phone cannot read the position
+      ✓ reports "unavailable" when asking for the permission fails (1 ms)
+      ✓ reports "unavailable" for a position that is not a real place
+      ✓ throws a LocationError so the screen can choose its own message
+    timeout
+      ✓ gives up after 15 seconds (2 ms)
+      ✓ keeps waiting before 15 seconds have passed
+      ✓ leaves no timer running after the timeout
+
+PASS src/infrastructure/api/mappers/__tests__/ZtmApiMapper.test.ts
+  ZtmApiMapper
+    toStop
+      ✓ maps a complete stop
+      ✓ uses the description when the name is null
+      ✓ uses the description when the name is blank
+      ✓ falls back to the stop id when there is no name and no description
+      ✓ prefers the name over the description
+      ✓ keeps the post number of the stop
+      ✓ has no post number for null
+      ✓ has no post number for undefined
+      ✓ has no post number for ""
+      ✓ has no post number for "  "
+      ✓ does not lose the whole stop when the post number is not a string
+      ✓ maps the stop type "BUS" to "bus"
+      ✓ maps the stop type "TRAM" to "tram"
+      ✓ maps the stop type "BUS_TRAM" to "bus-and-tram"
+      ✓ has no vehicle type for "UNKNOWN" (1 ms)
+      ✓ has no vehicle type for "TROLLEYBUS"
+      ✓ has no vehicle type for "constructor"
+      ✓ has no vehicle type for ""
+      ✓ has no vehicle type for null
+      ✓ has no vehicle type for undefined
+      ✓ rejects coordinates outside the valid range (1 ms)
+      ✓ rejects an invalid stop id
+    toStops
+      ✓ skips invalid rows and keeps the valid ones (1 ms)
+      ✓ returns an empty list for an empty input
+    toDeparture
+      ✓ maps a real night departure
+      ✓ shows the line name (N1) and not the internal route id (401)
+      ✓ falls back to routeId when routeShortName is null
+      ✓ falls back to routeId when routeShortName is undefined
+      ✓ falls back to routeId when routeShortName is ""
+      ✓ still strips the operator prefix from the line number
+      ✓ builds a unique id from the API id and the planned time
+      ✓ prefers the estimated time over the planned time
+      ✓ uses the planned time when there is no estimate
+      ✓ rejects an unreadable time
+      ✓ turns a missing delay into "on time"
+      ✓ keeps a real delay
+      ✓ treats an early departure (negative delay) as on time
+    toDepartures
+      ✓ skips invalid rows and keeps the valid ones (1 ms)
+
+PASS src/use-cases/__tests__/indexStopGroups.test.ts
+  indexStopGroups
+    ✓ leads every post, also a hidden one, to its stop (1 ms)
+    ✓ knows nothing about a post that does not exist
+    ✓ shows the numbered posts of a stop and hides its post without a number
+    ✓ shows the posts of a stop that has no numbered post at all
+    ✓ has exactly the shown posts, no more
+    ✓ is empty for no stops
+    ✓ works with a stop made by hand
+
+PASS src/infrastructure/storage/__tests__/SqliteAuthRepository.test.ts
+  SqliteAuthRepository
+    ✓ finds a saved user by username (3 ms)
+    ✓ returns null for an unknown username
+    ✓ keeps several users apart (1 ms)
+    ✓ rejects a duplicate username with DuplicateUsernameError
+    ✓ does not report a clash on the user id as a taken username (1 ms)
+    ✓ does not hide other database errors
+    parameterized queries
+      ✓ treats a hostile username as plain text when searching
+      ✓ stores a hostile username as plain text and keeps the table
+
+PASS src/infrastructure/storage/__tests__/SqliteSchema.test.ts
+  SCHEMA_SQL
+    ✓ creates the three tables (1 ms)
+    ✓ can run again on an existing database without an error
+    ✓ rejects a second user with the same username (2 ms)
+    ✓ rejects a favorite for a user that does not exist (foreign keys are on) (1 ms)
+    ✓ deletes the favorites of a deleted user (cascade works)
+    ✓ rejects the same favorite stop twice for one user (1 ms)
+
+PASS src/infrastructure/storage/__tests__/SqliteStopRepository.test.ts
+  SqliteStopRepository
+    stops cache
+      ✓ is empty at the start (3 ms)
+      ✓ returns the saved stops with all their values (1 ms)
+      ✓ keeps a missing description missing
+      ✓ keeps the post number and the vehicle type of a stop (1 ms)
+      ✓ keeps a stop without a post number and a vehicle type that way
+      ✓ keeps the posts of one stop name apart (1 ms)
+      ✓ returns the stops sorted by name
+      ✓ replaces a stop that is saved again instead of duplicating it
+      ✓ accepts an empty list (1 ms)
+      ✓ saves nothing when one insert fails halfway (all or nothing) (1 ms)
+      ✓ stores a hostile stop name as plain text
+    stops in a bounding box
+      ✓ returns the stops inside and leaves out the stops outside
+      ✓ counts a stop exactly on the border and on the corners as inside (1 ms)
+      ✓ leaves out a stop that is only just outside the border
+      ✓ returns an empty list when there are no stops in the area
+      ✓ returns an empty list when nothing is cached (1 ms)
+      ✓ returns the stops sorted by name
+      ✓ returns the whole stop with its post number, vehicle type and coordinates
+      ✓ does not look at the zoom level: that rule belongs to the caller (1 ms)
+      ✓ uses a box that is only a point
+      the index
+        ✓ makes SQLite search the index and not read the whole table (2 ms)
+        ✓ would read the whole table without the index (so the check above can fail) (1 ms)
+    stops by id
+      ✓ returns only the stops with the given ids
+      ✓ returns the stops sorted by name, whatever the order of the ids
+      ✓ returns the whole stop with its post number, vehicle type and position (1 ms)
+      ✓ leaves out an id that is not cached
+      ✓ returns an empty list for no ids, without touching the database
+      ✓ returns an empty list when none of the ids is cached (1 ms)
+      ✓ returns a stop once even if its id is given twice
+      ✓ handles many ids at once
+      ✓ treats the ids as values, never as SQL (1 ms)
+    favorites
+      ✓ is empty at the start
+      ✓ returns a saved favorite with all its values
+      ✓ keeps the post number and the vehicle type of a favorite (1 ms)
+      ✓ keeps the favorites of each user apart
+      ✓ does not duplicate a favorite that is added twice
+      ✓ returns favorites sorted by name
+      ✓ removes only the chosen favorite of the chosen user (1 ms)
+      ✓ does nothing when the favorite to remove does not exist
+      ✓ rejects a favorite for a user that does not exist (1 ms)
+      ✓ does not touch the stops cache (1 ms)
+
+PASS src/domain/entities/__tests__/Departure.test.ts
+  Departure
+    ✓ rejects an empty id (2 ms)
+    ✓ rejects an invalid date (1 ms)
+    ✓ is the same departure when the id matches, even if the delay differs
+    ✓ is a different departure when the id differs
+
+PASS src/use-cases/__tests__/GetLiveDeparturesUseCase.test.ts
+  GetLiveDeparturesUseCase
+    ✓ drops a departure older than 2 minutes (11 ms)
+    ✓ keeps a departure that left exactly 2 minutes ago (1 ms)
+    ✓ drops a departure 1 ms older than the 2 minute limit
+    ✓ keeps departures that just left and future ones
+    ✓ sorts departures by time, earliest first
+    ✓ asks the API for the given stop
+    ✓ passes an API error on to the caller (2 ms)
+
+PASS src/infrastructure/storage/__tests__/SqliteMigrations.test.ts
+  migrateDatabase
+    ✓ starts from the old layout, without the new columns (2 ms)
+    ✓ adds the post number and the vehicle type to both tables (1 ms)
+    ✓ records the new version
+    ✓ keeps the users and their favorites
+    ✓ empties the stop cache, so the list is downloaded again with the new data (1 ms)
+    ✓ does not run twice: stops saved after the first run are kept
+    ✓ is already at the latest version for a database opened the normal way
+    ✓ changes nothing when it fails after the schema change but before the version is saved (1 ms)
+    version 3 (the coordinates index)
+      ✓ creates the index on the stop coordinates
+      ✓ covers the latitude first and then the longitude (1 ms)
+      ✓ has no such index before the migration
+      ✓ keeps the cached stops when it runs on a version 2 database
+      ✓ can run twice without an error (1 ms)
+      ✓ is part of a database opened the normal way
+
+PASS src/infrastructure/storage/__tests__/SqliteThemePreferenceRepository.test.ts
+  SqliteThemePreferenceRepository
+    ✓ follows the phone when nothing was saved yet (2 ms)
+    ✓ saves "light" and reads it back
+    ✓ saves "dark" and reads it back
+    ✓ saves "system" and reads it back
+    ✓ keeps the latest choice when it is saved twice (1 ms)
+    ✓ stores the plain text under one fixed key
+    ✓ reads a value that was saved earlier under that key
+    ✓ does not trust a damaged saved value (1 ms)
+    ✓ passes a storage failure on to the caller (1 ms)
+
+PASS components/__tests__/toMapMarker.test.ts
+  toMapMarker
+    ✓ gives the id, the title with the post number and the position (1 ms)
+    ✓ gives the vehicle type "bus", so the page can pick the right symbol
+    ✓ gives the vehicle type "tram", so the page can pick the right symbol
+    ✓ gives the vehicle type "bus-and-tram", so the page can pick the right symbol
+    ✓ gives the post number for the badge, and null when the post has none
+    ✓ gives null when the vehicle type of the stop is not known
+    ✓ uses the plain name when the stop has no post number
+    ✓ does not pass anything else to the page
+
+PASS components/__tests__/loadErrorMessage.test.ts
+  loadErrorMessage
+    ✓ has a separate message for a timeout (1 ms)
+    ✓ has a separate message for no connection
+    ✓ has a separate message for unusable data (1 ms)
+    ✓ uses the fallback for any other error
+    ✓ never puts the raw error text into the message
+    ✓ uses the fallback for something that is not an error at all
+
+PASS src/domain/value-objects/__tests__/RouteNumber.test.ts
+  RouteNumber
+    operator prefix
+      ✓ strips the TRISTAR prefix from a number (1 ms)
+      ✓ strips the TRISTAR prefix from a numeric string
+      ✓ keeps a number below 10000 unchanged
+      ✓ strips the prefix at the lower boundary 10001
+    unknown route
+      ✓ returns "?" for null
+      ✓ returns "?" for undefined
+      ✓ returns "?" for ""
+      ✓ returns "?" for "   "
+    non-numeric lines
+      ✓ trims and uppercases the text
+      ✓ does not apply the prefix rule to text that contains digits
+    isNightLine
+      ✓ is true for a line starting with N
+      ✓ is false for a day line
+      ✓ is false for an unknown route
+    toString
+      ✓ gives the line text, so a RouteNumber can be used inside a string
+    equality
+      ✓ is equal by value, not by reference
+      ✓ is not equal for different lines
+
+PASS src/use-cases/__tests__/LoginUserUseCase.test.ts
+  LoginUserUseCase
+    ✓ returns the user for the right password
+    ✓ checks the password against the stored hash
+    ✓ rejects a wrong password with the common message
+    ✓ rejects an unknown user with the same message, without checking any hash (1 ms)
+    ✓ looks the username up trimmed
+
+PASS components/__tests__/mapNotices.test.ts
+  locationErrorMessage
+    ✓ has its own text for each reason
+    ✓ never shows the raw error text
+    ✓ uses a generic text for any other error
+  favoriteOutcome
+    ✓ logged in false, already favorite false -> login-required
+    ✓ logged in false, already favorite true -> login-required
+    ✓ logged in true, already favorite true -> already-favorite
+    ✓ logged in true, already favorite false -> added
+  favoriteNotice
+    ✓ asks a logged-out visitor to log in
+    ✓ names the stop when it was added
+    ✓ names the stop when it was already a favorite
+
+PASS src/domain/value-objects/__tests__/GeoBoundingBox.test.ts
+  GeoBoundingBox
+    creation
+      ✓ keeps the given values
+      ✓ accepts an area with no size (a single point) (1 ms)
+      ✓ rejects a minimum latitude above the maximum (1 ms)
+      ✓ rejects a minimum longitude above the maximum
+      ✓ rejects minLat = 95 (not a real position)
+      ✓ rejects minLat = -95 (not a real position) (1 ms)
+      ✓ rejects maxLat = 95 (not a real position)
+      ✓ rejects minLon = -181 (not a real position)
+      ✓ rejects maxLon = 181 (not a real position) (39 ms)
+      ✓ rejects minLat = NaN (not a real position)
+      ✓ rejects maxLon = Infinity (not a real position) (3 ms)
+      ✓ rejects the zoom level -1
+      ✓ rejects the zoom level NaN
+      ✓ rejects the zoom level Infinity
+      ✓ rejects the zoom level -Infinity
+      ✓ accepts the zoom level 0
+      ✓ accepts the zoom level 14.5 (1 ms)
+      ✓ accepts the zoom level 19
+    shouldRenderMarkers
+      ✓ knows that markers start at zoom 15
+      ✓ is false below zoom 15 (zoom 0)
+      ✓ is false below zoom 15 (zoom 10)
+      ✓ is false below zoom 15 (zoom 14)
+      ✓ is false below zoom 15 (zoom 14.9)
+      ✓ is true from zoom 15 (zoom 15)
+      ✓ is true from zoom 15 (zoom 16)
+      ✓ is true from zoom 15 (zoom 18)
+      ✓ is true from zoom 15 (zoom 19)
+    contains
+      ✓ is true for a point inside
+      ✓ is true for a point on the border and on the corners
+      ✓ is false for the point outside at 54.2, 18.6
+      ✓ is false for the point outside at 54.5, 18.6
+      ✓ is false for the point outside at 54.35, 18.4
+      ✓ is false for the point outside at 54.35, 18.8 (1 ms)
+      ✓ is false for a point that is just outside the border
+    equality
+      ✓ is equal by value
+      ✓ is not equal when {"minLat": 54.31} differs
+      ✓ is not equal when {"maxLat": 54.41} differs
+      ✓ is not equal when {"minLon": 18.51} differs
+      ✓ is not equal when {"maxLon": 18.71} differs
+      ✓ is not equal when {"zoomLevel": 16} differs
+
+PASS src/di/__tests__/container.test.ts
+  AppContainer
+    ✓ wires each port to its adapter (3 ms)
+    ✓ provides every use case
+    ✓ gives the same object every time (created once)
+    ✓ creates nothing until something asks for it (1 ms)
+    ✓ creates the hasher once, on first use, even when two use cases need it
+
+PASS src/use-cases/__tests__/GetStopsInAreaUseCase.test.ts
+  GetStopsInAreaUseCase
+    ✓ passes a repository failure on to the caller (1 ms)
+    when the map is zoomed in enough
+      ✓ returns the stops from the repository
+      ✓ asks the repository with exactly the given box
+    when the map is zoomed out
+      ✓ returns an empty list even if the repository has stops
+      ✓ does not ask the repository at all
+
+PASS src/domain/value-objects/__tests__/ThemePreference.test.ts
+  ThemePreference
+    ✓ offers the three choices: follow the phone, light and dark
+    ✓ follows the phone by default (1 ms)
+    parseThemePreference
+      ✓ keeps the valid choice "system"
+      ✓ keeps the valid choice "light"
+      ✓ keeps the valid choice "dark" (1 ms)
+      ✓ falls back to the default for the damaged value null
+      ✓ falls back to the default for the damaged value undefined
+      ✓ falls back to the default for the damaged value ""
+      ✓ falls back to the default for the damaged value "DARK"
+      ✓ falls back to the default for the damaged value "Light"
+      ✓ falls back to the default for the damaged value " dark"
+      ✓ falls back to the default for the damaged value "auto"
+      ✓ falls back to the default for the damaged value "blue"
+      ✓ falls back to the default for the damaged value 1
+      ✓ falls back to the default for the damaged value true
+      ✓ falls back to the default for the damaged value {}
+      ✓ falls back to the default for the damaged value []
+
+PASS src/infrastructure/security/__tests__/ExpoCryptoIdGenerator.test.ts
+  ExpoCryptoIdGenerator
+    ✓ returns the UUID from expo-crypto
+    ✓ asks for a new UUID on every call
+
+PASS src/use-cases/__tests__/groupFavorites.test.ts
+  isGroupFavorite
+    ✓ is false when no post is a favorite
+    ✓ is false when only some of the posts are favorites
+    ✓ is true when every visible post is a favorite
+    ✓ does not need the hidden post without a number
+    ✓ ignores favorites of other stops
+  planGroupFavoriteToggle
+    ✓ adds every visible post when none is a favorite (1 ms)
+    ✓ adds only the missing posts when one is already saved
+    ✓ removes every visible post when the stop is a favorite
+    ✓ never touches the hidden post without a number
+    ✓ works for a stop that has only posts without numbers (4 ms)
+    ✓ does not change the favorites it was given
+
+PASS src/infrastructure/security/__tests__/BcryptPasswordHasher.test.ts
+  BcryptPasswordHasher
+    ✓ creates a bcrypt hash with cost 10 (100 ms)
+    ✓ does not contain the plain password (84 ms)
+    ✓ gives a different hash each time for the same password (random salt) (204 ms)
+    ✓ accepts the right password (133 ms)
+    ✓ rejects a wrong password (102 ms)
+    ✓ rejects an empty password (102 ms)
+    ✓ handles Polish letters (153 ms)
+    ✓ rejects a stored hash that is not valid: ""
+    ✓ rejects a stored hash that is not valid: "not-a-hash"
+    ✓ only looks at the first 72 bytes of a password (102 ms)
+
+PASS src/di/__tests__/appFlow.integration.test.ts
+  account and favorites flow
+    registration and login
+      ✓ lets a registered user log in with the same password (170 ms)
+      ✓ stores a bcrypt hash and never the plain password (52 ms)
+      ✓ rejects a wrong password with our message (103 ms)
+      ✓ gives the same message for a login that does not exist
+      ✓ rejects a second registration with the same login (52 ms)
+      ✓ does not let the second registration take over the first account (153 ms)
+    favorites of a logged-in user
+      ✓ are saved in the database and found again by a new store (103 ms)
+      ✓ are removed from the database too (52 ms)
+      ✓ belong to one user only (105 ms)
+      ✓ are rolled back, with a message, when the database refuses them
+
+Test Suites: 41 passed, 41 total
+Tests:       659 passed, 659 total
+Snapshots:   0 total
+Time:        1.827 s, estimated 2 s
+Ran all test suites.
