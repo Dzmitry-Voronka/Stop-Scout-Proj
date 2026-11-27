@@ -1,5 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { Tabs } from 'expo-router';
+import { StyleSheet } from 'react-native';
 
 import Colors from '@/constants/Colors';
 import HeaderBackButton from '@/components/HeaderBackButton';
@@ -40,10 +41,17 @@ export default function TabLayout() {
           ),
         }}
       />
-      {/* A tab screen that has no button in the bar: it opens from a stop, and the bar stays visible. */}
+      {/* The departures screen is a tab screen with no button in the bar: it opens from a stop, and
+          the bar stays visible. Only its button is hidden. "href: null" must not be used here: in
+          this Expo Router version it marks the tab as hidden, and a hidden tab can not be opened
+          (the navigator sends the user back to the first visible tab). */}
       <Tabs.Screen
-        name="stop/[stopId]"
-        options={{ href: null, title: 'Odjazdy', headerLeft: () => <HeaderBackButton /> }}
+        name="stop/[stopIds]"
+        options={{
+          title: 'Odjazdy',
+          tabBarItemStyle: styles.hiddenTabButton,
+          headerLeft: () => <HeaderBackButton />,
+        }}
       />
       <Tabs.Screen
         name="account"
@@ -61,3 +69,10 @@ export default function TabLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  // "none" removes the button and its space, so the three real tabs share the whole bar.
+  hiddenTabButton: {
+    display: 'none',
+  },
+});

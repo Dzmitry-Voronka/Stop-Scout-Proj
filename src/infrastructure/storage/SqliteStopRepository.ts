@@ -21,6 +21,17 @@ const SELECT_STOPS_IN_BOX = `
     AND stopLon BETWEEN ? AND ?
   ORDER BY stopName
 `;
+// One ? per id, so the ids are passed as values and never glued into the SQL. Only the number of
+// placeholders is built from the input.
+function selectStopsByIds(count: number): string {
+  const placeholders = Array.from({ length: count }, () => '?').join(', ');
+  return `
+  SELECT stopId, stopName, stopDesc, stopCode, stopType, stopLat, stopLon
+  FROM stops
+  WHERE stopId IN (${placeholders})
+  ORDER BY stopName
+`;
+}
 const INSERT_STOP = `
   INSERT OR REPLACE INTO stops (stopId, stopName, stopDesc, stopCode, stopType, stopLat, stopLon)
   VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -77,6 +88,18 @@ export class SqliteStopRepository implements IStopRepository {
       box.minLon,
       box.maxLon,
     ]);
+    return rows.map(SqliteStopMapper.toStop);
+  }
+
+  async getStopsByIds(stopIds: number[]): Promise<Stop[]> {
+    if (stopIds.length === 0) {
+      return [];
+    }
+    const database = await this.openDatabase();
+    const rows = await database.getAllAsync<SqliteStopRowDto>(
+      selectStopsByIds(stopIds.length),
+      stopIds,
+    );
     return rows.map(SqliteStopMapper.toStop);
   }
 

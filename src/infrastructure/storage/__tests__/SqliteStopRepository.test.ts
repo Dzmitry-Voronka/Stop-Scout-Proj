@@ -318,6 +318,75 @@ describe('SqliteStopRepository', () => {
     });
   });
 
+  describe('stops by id', () => {
+    beforeEach(async () => {
+      await repository.saveStops([
+        stop(1, 'Zacisze', undefined, '02'),
+        stop(2, 'Aleja', undefined, '01'),
+        stop(3, 'Morska', undefined, '03', 'tram'),
+      ]);
+    });
+
+    it('returns only the stops with the given ids', async () => {
+      const found = await repository.getStopsByIds([3, 1]);
+
+      expect(found.map((s) => s.stopId).sort()).toEqual([1, 3]);
+    });
+
+    it('returns the stops sorted by name, whatever the order of the ids', async () => {
+      const found = await repository.getStopsByIds([3, 1, 2]);
+
+      expect(found.map((s) => s.stopName)).toEqual(['Aleja', 'Morska', 'Zacisze']);
+    });
+
+    it('returns the whole stop with its post number, vehicle type and position', async () => {
+      const [found] = await repository.getStopsByIds([3]);
+
+      expect(found.stopCode).toBe('03');
+      expect(found.vehicleType).toBe('tram');
+      expect(found.coordinates.equals(Coordinates.create(54.353, 18.64))).toBe(true);
+    });
+
+    it('leaves out an id that is not cached', async () => {
+      const found = await repository.getStopsByIds([2, 999]);
+
+      expect(found.map((s) => s.stopId)).toEqual([2]);
+    });
+
+    it('returns an empty list for no ids, without touching the database', async () => {
+      const failing = new SqliteStopRepository(async () => {
+        throw new Error('the database must not be opened');
+      });
+
+      expect(await failing.getStopsByIds([])).toEqual([]);
+    });
+
+    it('returns an empty list when none of the ids is cached', async () => {
+      expect(await repository.getStopsByIds([500, 501])).toEqual([]);
+    });
+
+    it('returns a stop once even if its id is given twice', async () => {
+      const found = await repository.getStopsByIds([2, 2]);
+
+      expect(found).toHaveLength(1);
+    });
+
+    it('handles many ids at once', async () => {
+      const ids = Array.from({ length: 200 }, (_, index) => index + 1);
+
+      const found = await repository.getStopsByIds(ids);
+
+      expect(found).toHaveLength(3);
+    });
+
+    it('treats the ids as values, never as SQL', async () => {
+      // A number can not carry SQL, and the ids go through placeholders anyway: the table survives.
+      await repository.getStopsByIds([1, 2]);
+
+      expect(await repository.getAllStops()).toHaveLength(3);
+    });
+  });
+
   describe('favorites', () => {
     it('is empty at the start', async () => {
       expect(await repository.getFavorites('u-1')).toEqual([]);

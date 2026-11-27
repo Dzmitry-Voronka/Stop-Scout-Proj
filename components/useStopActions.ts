@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 
-import { stopTitle } from '@/components/describeStop';
-import { Stop } from '@/src/domain/entities/Stop';
+import { StopGroup } from '@/src/domain/entities/StopGroup';
+import { formatStopIds } from '@/src/presentation/navigation/stopIdsParam';
 import { useStore } from '@/src/store/useStore';
+import { isGroupFavorite, planGroupFavoriteToggle } from '@/src/use-cases/groupFavorites';
 
 // What a stop row can do, shared by every screen that lists stops.
 export function useStopActions() {
@@ -11,27 +12,36 @@ export function useStopActions() {
   const favoriteStops = useStore((store) => store.favoriteStops);
   const favoriteIds = useMemo(() => new Set(favoriteStops.map((s) => s.stopId)), [favoriteStops]);
 
-  const openStop = useCallback(
-    (stop: Stop) =>
+  // The departures of every post of the stop, in one list.
+  const openGroup = useCallback(
+    (group: StopGroup) =>
       router.push({
-        pathname: '/stop/[stopId]',
-        params: { stopId: String(stop.stopId), name: stopTitle(stop) },
+        pathname: '/stop/[stopIds]',
+        params: { stopIds: formatStopIds(group.stopIds), name: group.name },
       }),
     [router],
   );
 
+  const isFavorite = useCallback(
+    (group: StopGroup) => isGroupFavorite(group, favoriteIds),
+    [favoriteIds],
+  );
+
   const toggleFavorite = useCallback(
-    (stop: Stop) => {
+    (group: StopGroup) => {
       const store = useStore.getState();
+      const plan = planGroupFavoriteToggle(group, favoriteIds);
       // The store updates the list at once and saves in the background (Optimistic UI).
-      if (favoriteIds.has(stop.stopId)) {
-        void store.removeFavoriteOptimistic(stop.stopId);
-      } else {
-        void store.addFavoriteOptimistic(stop);
+      for (const post of plan.posts) {
+        if (plan.action === 'remove') {
+          void store.removeFavoriteOptimistic(post.stopId);
+        } else {
+          void store.addFavoriteOptimistic(post);
+        }
       }
     },
     [favoriteIds],
   );
 
-  return { favoriteIds, openStop, toggleFavorite };
+  return { isFavorite, openGroup, toggleFavorite };
 }

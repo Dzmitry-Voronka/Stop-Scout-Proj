@@ -28,6 +28,7 @@ function stopRepositoryReturning(stops: Stop[]): IStopRepository {
     getAllStops: jest.fn(),
     saveStops: jest.fn(),
     getStopsInBoundingBox: jest.fn().mockResolvedValue(stops),
+    getStopsByIds: jest.fn(),
     getFavorites: jest.fn(),
     saveFavorite: jest.fn(),
     removeFavorite: jest.fn(),

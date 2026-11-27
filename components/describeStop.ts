@@ -1,4 +1,5 @@
 import { Stop, StopVehicleType } from '../src/domain/entities/Stop';
+import { StopGroup } from '../src/domain/entities/StopGroup';
 
 const VEHICLE_LABELS: Record<StopVehicleType, string> = {
   bus: 'autobus',
@@ -6,21 +7,38 @@ const VEHICLE_LABELS: Record<StopVehicleType, string> = {
   'bus-and-tram': 'autobus i tramwaj',
 };
 
-// The text under the stop name. One name can have many posts, so this is what tells them apart:
-// the hint from the description, the number on the pole (or the id if none) and the vehicle.
-export function describeStop(stop: Stop): string {
+// The title of one post (in a map popup and in messages): the name, with the post number when there is one.
+export function stopTitle(stop: Stop): string {
+  return stop.stopCode !== undefined ? `${stop.stopName} · słupek ${stop.stopCode}` : stop.stopName;
+}
+
+function postLabel(post: Stop): string {
+  return post.stopCode ?? `nr ${post.stopId}`;
+}
+
+// The text under the name of a stop that has one or more posts: the hint from the description
+// (the town, for example), the numbers of the visible posts and the vehicle.
+// "Gdynia Szafranowa · słupki 01, 02 · autobus"
+export function describeStopGroup(group: StopGroup): string {
   const parts: string[] = [];
-  if (stop.stopDesc !== undefined && stop.stopDesc.trim() !== stop.stopName) {
-    parts.push(stop.stopDesc.trim());
+  const first = group.displayedPosts[0];
+  if (first.stopDesc !== undefined && first.stopDesc.trim() !== group.name) {
+    parts.push(first.stopDesc.trim());
   }
-  parts.push(stop.stopCode !== undefined ? `słupek ${stop.stopCode}` : `nr ${stop.stopId}`);
-  if (stop.vehicleType !== undefined) {
-    parts.push(VEHICLE_LABELS[stop.vehicleType]);
+  const labels = group.displayedPosts.map(postLabel).join(', ');
+  if (first.stopCode === undefined) {
+    parts.push(labels);
+  } else {
+    parts.push(`${group.displayedPosts.length === 1 ? 'słupek' : 'słupki'} ${labels}`);
+  }
+  if (group.vehicleType !== undefined) {
+    parts.push(VEHICLE_LABELS[group.vehicleType]);
   }
   return parts.join(' · ');
 }
 
-// The title of the departures screen: the name, with the post number when there is one.
-export function stopTitle(stop: Stop): string {
-  return stop.stopCode !== undefined ? `${stop.stopName} · słupek ${stop.stopCode}` : stop.stopName;
+// Which post a departure leaves from, for a stop with several posts. null when the post has no
+// number (then there is nothing useful to say).
+export function describePost(post: Stop): string | null {
+  return post.stopCode === undefined ? null : `słupek ${post.stopCode}`;
 }

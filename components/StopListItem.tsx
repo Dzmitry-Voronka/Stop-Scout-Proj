@@ -4,44 +4,45 @@ import { SymbolView } from 'expo-symbols';
 
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-import { describeStop } from '@/components/describeStop';
-import { Stop } from '@/src/domain/entities/Stop';
+import { describeStopGroup } from '@/components/describeStop';
+import { StopGroup } from '@/src/domain/entities/StopGroup';
 
 // Fixed height, so the list can jump to any position without measuring every row.
 export const STOP_ROW_HEIGHT = 64;
 
 export interface StopListItemProps {
-  stop: Stop;
+  // One stop as the user knows it, with all its posts.
+  group: StopGroup;
   isFavorite: boolean;
   // The star is shown only when someone is logged in; without it the control would do nothing.
   canFavorite: boolean;
-  onPress: (stop: Stop) => void;
-  onToggleFavorite: (stop: Stop) => void;
+  onPress: (group: StopGroup) => void;
+  onToggleFavorite: (group: StopGroup) => void;
 }
 
 function StopListItem({
-  stop,
+  group,
   isFavorite,
   canFavorite,
   onPress,
   onToggleFavorite,
 }: StopListItemProps) {
   const colors = Colors[useColorScheme()];
-  const description = describeStop(stop);
+  const description = describeStopGroup(group);
   const favoriteLabel = isFavorite
-    ? `Usuń przystanek ${stop.stopName} z ulubionych`
-    : `Dodaj przystanek ${stop.stopName} do ulubionych`;
+    ? `Usuń przystanek ${group.name} z ulubionych`
+    : `Dodaj przystanek ${group.name} do ulubionych`;
 
   return (
     <View style={[styles.row, { backgroundColor: colors.card }]}>
       <Pressable
         style={styles.main}
-        onPress={() => onPress(stop)}
+        onPress={() => onPress(group)}
         accessibilityRole="button"
-        accessibilityLabel={`Odjazdy z przystanku ${stop.stopName}, ${description}`}
+        accessibilityLabel={`Odjazdy z przystanku ${group.name}, ${description}`}
       >
         <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
-          {stop.stopName}
+          {group.name}
         </Text>
         <Text style={[styles.desc, { color: colors.textSecondary }]} numberOfLines={1}>
           {description}
@@ -50,7 +51,7 @@ function StopListItem({
       {canFavorite ? (
         <Pressable
           style={styles.star}
-          onPress={() => onToggleFavorite(stop)}
+          onPress={() => onToggleFavorite(group)}
           accessibilityRole="button"
           accessibilityLabel={favoriteLabel}
           accessibilityState={{ selected: isFavorite }}

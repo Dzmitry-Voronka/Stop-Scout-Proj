@@ -11,6 +11,7 @@ import { toMapMarker } from '@/components/toMapMarker';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useStopActions } from '@/components/useStopActions';
 import { Stop } from '@/src/domain/entities/Stop';
+import { groupStops } from '@/src/domain/entities/StopGroup';
 import { GeoBoundingBox } from '@/src/domain/value-objects/GeoBoundingBox';
 import { container } from '@/src/di/container';
 import {
@@ -21,6 +22,7 @@ import {
 import { parseMapMessage } from '@/src/presentation/map/parseMapMessage';
 import { stopTitle } from '@/components/describeStop';
 import { useStore } from '@/src/store/useStore';
+import { StopGroupIndex, indexStopGroups } from '@/src/use-cases/indexStopGroups';
 
 const LOADING_MESSAGE = 'Ładowanie mapy…';
 const FALLBACK_ERROR_MESSAGE = 'Nie udało się wczytać przystanków.';
@@ -49,6 +51,9 @@ export default function MapScreen() {
   const shownStopsRef = useRef(new Map<number, Stop>());
   // Numbers the area requests: when answers arrive out of order, only the newest one is used.
   const latestRequestRef = useRef(0);
+  // Which stop each post belongs to, and which posts are drawn (a post without a number next to a
+  // numbered one is hidden). Filled when the stops are loaded.
+  const stopIndexRef = useRef<StopGroupIndex | null>(null);
 
   const [state, setState] = useState<ScreenState>({ status: 'loading' });
   // Changing this number runs the effect again, which is how "try again" reloads the screen.
@@ -59,15 +64,18 @@ export default function MapScreen() {
 
   const favoritesError = useStore((store) => store.favoritesError);
   const clearFavoritesError = useStore((store) => store.clearFavoritesError);
-  const { openStop } = useStopActions();
+  const { openGroup } = useStopActions();
 
   // The map reads the stops from the local cache, so the cache must be filled first.
   useEffect(() => {
     let cancelled = false;
     container.syncStopsUseCase
       .execute()
-      .then(() => {
-        if (!cancelled) setState({ status: 'ready' });
+      .then((stops) => {
+        if (!cancelled) {
+          stopIndexRef.current = indexStopGroups(groupStops(stops));
+          setState({ status: 'ready' });
+        }
       })
       .catch((error: unknown) => {
         if (!cancelled) {
@@ -99,7 +107,10 @@ export default function MapScreen() {
     }
     try {
       const stops = await container.stopsInAreaUseCase.execute(box);
-      if (request === latestRequestRef.current) showStops(stops);
+      const index = stopIndexRef.current;
+      // Only the posts that are meant to be seen: a hidden twin would sit under the numbered pin.
+      const shown = index === null ? stops : stops.filter((s) => index.shownPostIds.has(s.stopId));
+      if (request === latestRequestRef.current) showStops(shown);
     } catch {
       if (request === latestRequestRef.current) {
         showStops([]);
@@ -134,8 +145,11 @@ export default function MapScreen() {
         addFavoriteFromMap(message.stopId);
         break;
       case 'OPEN_STOP': {
+        // The pin is one post, but the departures of the whole stop are opened.
         const stop = shownStopsRef.current.get(message.stopId);
-        if (stop !== undefined) openStop(stop);
+        const group =
+          stop === undefined ? undefined : stopIndexRef.current?.groupByPostId.get(stop.stopId);
+        if (group !== undefined) openGroup(group);
         break;
       }
       case 'MAP_UNAVAILABLE':

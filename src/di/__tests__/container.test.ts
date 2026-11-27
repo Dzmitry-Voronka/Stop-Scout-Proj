@@ -6,6 +6,7 @@ import { SqliteAuthRepository } from '../../infrastructure/storage/SqliteAuthRep
 import { SqliteStopRepository } from '../../infrastructure/storage/SqliteStopRepository';
 import { SqliteThemePreferenceRepository } from '../../infrastructure/storage/SqliteThemePreferenceRepository';
 import { GetLiveDeparturesUseCase } from '../../use-cases/GetLiveDeparturesUseCase';
+import { GetStopGroupDeparturesUseCase } from '../../use-cases/GetStopGroupDeparturesUseCase';
 import { GetStopsInAreaUseCase } from '../../use-cases/GetStopsInAreaUseCase';
 import { LoginUserUseCase } from '../../use-cases/LoginUserUseCase';
 import { RegisterUserUseCase } from '../../use-cases/RegisterUserUseCase';
@@ -41,6 +42,7 @@ describe('AppContainer', () => {
     expect(container.syncStopsUseCase).toBeInstanceOf(SyncStopsUseCase);
     expect(container.liveDeparturesUseCase).toBeInstanceOf(GetLiveDeparturesUseCase);
     expect(container.stopsInAreaUseCase).toBeInstanceOf(GetStopsInAreaUseCase);
+    expect(container.stopGroupDeparturesUseCase).toBeInstanceOf(GetStopGroupDeparturesUseCase);
   });
 
   it('gives the same object every time (created once)', () => {
@@ -51,6 +53,7 @@ describe('AppContainer', () => {
     expect(container.registerUserUseCase).toBe(container.registerUserUseCase);
     expect(container.liveDeparturesUseCase).toBe(container.liveDeparturesUseCase);
     expect(container.stopsInAreaUseCase).toBe(container.stopsInAreaUseCase);
+    expect(container.stopGroupDeparturesUseCase).toBe(container.stopGroupDeparturesUseCase);
   });
 
   it('creates nothing until something asks for it', () => {

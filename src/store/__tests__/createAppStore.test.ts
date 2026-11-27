@@ -30,6 +30,7 @@ function fakeRepository(overrides: Partial<IStopRepository> = {}): IStopReposito
     getAllStops: jest.fn(),
     saveStops: jest.fn(),
     getStopsInBoundingBox: jest.fn(),
+    getStopsByIds: jest.fn(),
     getFavorites: jest.fn().mockResolvedValue([]),
     saveFavorite: jest.fn().mockResolvedValue(undefined),
     removeFavorite: jest.fn().mockResolvedValue(undefined),

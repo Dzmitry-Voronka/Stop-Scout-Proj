@@ -13,6 +13,7 @@ import { SqliteAuthRepository } from '../infrastructure/storage/SqliteAuthReposi
 import { SqliteStopRepository } from '../infrastructure/storage/SqliteStopRepository';
 import { SqliteThemePreferenceRepository } from '../infrastructure/storage/SqliteThemePreferenceRepository';
 import { GetLiveDeparturesUseCase } from '../use-cases/GetLiveDeparturesUseCase';
+import { GetStopGroupDeparturesUseCase } from '../use-cases/GetStopGroupDeparturesUseCase';
 import { GetStopsInAreaUseCase } from '../use-cases/GetStopsInAreaUseCase';
 import { LoginUserUseCase } from '../use-cases/LoginUserUseCase';
 import { RegisterUserUseCase } from '../use-cases/RegisterUserUseCase';
@@ -34,6 +35,7 @@ export class AppContainer {
   private syncStopsUseCaseInstance?: SyncStopsUseCase;
   private liveDeparturesUseCaseInstance?: GetLiveDeparturesUseCase;
   private stopsInAreaUseCaseInstance?: GetStopsInAreaUseCase;
+  private stopGroupDeparturesUseCaseInstance?: GetStopGroupDeparturesUseCase;
 
   get authRepository(): IAuthRepository {
     this.authRepositoryInstance ??= new SqliteAuthRepository();
@@ -103,6 +105,14 @@ export class AppContainer {
   get stopsInAreaUseCase(): GetStopsInAreaUseCase {
     this.stopsInAreaUseCaseInstance ??= new GetStopsInAreaUseCase(this.stopRepository);
     return this.stopsInAreaUseCaseInstance;
+  }
+
+  get stopGroupDeparturesUseCase(): GetStopGroupDeparturesUseCase {
+    this.stopGroupDeparturesUseCaseInstance ??= new GetStopGroupDeparturesUseCase(
+      this.stopRepository,
+      this.liveDeparturesUseCase,
+    );
+    return this.stopGroupDeparturesUseCaseInstance;
   }
 }
 

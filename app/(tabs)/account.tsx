@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Colors from '@/constants/Colors';
@@ -8,6 +8,7 @@ import StopListItem, { STOP_ROW_HEIGHT } from '@/components/StopListItem';
 import ThemeSelector from '@/components/ThemeSelector';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useStopActions } from '@/components/useStopActions';
+import { groupStops } from '@/src/domain/entities/StopGroup';
 import { container } from '@/src/di/container';
 import { useStore } from '@/src/store/useStore';
 
@@ -22,7 +23,9 @@ export default function AccountScreen() {
   const favoriteStops = useStore((store) => store.favoriteStops);
   const favoritesError = useStore((store) => store.favoritesError);
   const clearFavoritesError = useStore((store) => store.clearFavoritesError);
-  const { favoriteIds, openStop, toggleFavorite } = useStopActions();
+  const { isFavorite, openGroup, toggleFavorite } = useStopActions();
+  // The favorite posts of one stop (both sides of a street) are shown as one row.
+  const favoriteGroups = useMemo(() => groupStops(favoriteStops), [favoriteStops]);
 
   // The use cases check the input and the password; this only passes their result to the store.
   const authenticate = useCallback(async (mode: AuthMode, username: string, password: string) => {
@@ -48,14 +51,14 @@ export default function AccountScreen() {
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
-      data={favoriteStops}
-      keyExtractor={(stop) => String(stop.stopId)}
+      data={favoriteGroups}
+      keyExtractor={(group) => String(group.id)}
       renderItem={({ item }) => (
         <StopListItem
-          stop={item}
-          isFavorite={favoriteIds.has(item.stopId)}
+          group={item}
+          isFavorite={isFavorite(item)}
           canFavorite
-          onPress={openStop}
+          onPress={openGroup}
           onToggleFavorite={toggleFavorite}
         />
       )}
