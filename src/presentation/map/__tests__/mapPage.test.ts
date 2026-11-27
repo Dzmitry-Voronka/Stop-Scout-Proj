@@ -19,6 +19,9 @@ import { MapMessage, parseMapMessage } from '../parseMapMessage';
 interface FakeElement {
   tag: string;
   textContent: string;
+  src?: string;
+  alt?: string;
+  className?: string;
   children: FakeElement[];
   onclick: (() => void) | null;
   appendChild: (child: FakeElement) => void;
@@ -191,6 +194,7 @@ const MARKER: MapMarker = {
   latitude: 54.356,
   longitude: 18.643,
   vehicleType: 'bus',
+  code: '02',
 };
 const SECOND_MARKER: MapMarker = {
   stopId: 43,
@@ -198,6 +202,7 @@ const SECOND_MARKER: MapMarker = {
   latitude: 54.4,
   longitude: 18.7,
   vehicleType: 'tram',
+  code: '07',
 };
 
 // Calls the page function and fails if it does not exist (an optional call would skip it quietly).
@@ -350,67 +355,110 @@ describe('map page script', () => {
       expect(page.stopsLayer.layers).toEqual([]);
     });
 
-    describe('the badge on the map', () => {
-      // The symbols are written as numbers on purpose, so these tests do not repeat the page's own code.
-      const BUS = String.fromCodePoint(0x1f68c);
-      const TRAM = String.fromCodePoint(0x1f68b);
-
-      function badgeText(vehicleType: MapMarker['vehicleType']): string | undefined {
+    describe('the pin on the map', () => {
+      function pinOf(marker: MapMarker) {
         const page = runPage();
-        page.window.setStops?.([{ ...MARKER, vehicleType }]);
-        return page.stopsLayer.layers[0]?.icon?.html.textContent;
+        page.window.setStops?.([marker]);
+        return page.stopsLayer.layers[0]?.icon;
+      }
+
+      // The drawing of the pin, as text: the pin is an SVG image in a data address.
+      function drawingOf(marker: MapMarker): string {
+        const image = pinOf(marker)?.html.children.find((child) => child.tag === 'img');
+        return decodeURIComponent(
+          (image?.src ?? '').replace('data:image/svg+xml;charset=utf-8,', ''),
+        );
       }
 
       it.each([
-        ['bus', BUS],
-        ['tram', TRAM],
-        ['bus-and-tram', BUS],
-        [null, BUS],
-      ] as const)('shows the right symbol for the vehicle type %p', (vehicleType, symbol) => {
-        expect(badgeText(vehicleType)).toBe(symbol);
+        ['bus', 'id="bus"'],
+        ['tram', 'id="tram"'],
+        ['bus-and-tram', 'id="bus"'],
+        [null, 'id="bus"'],
+      ] as const)('draws the right pictogram for the vehicle type %p', (vehicleType, marked) => {
+        const drawing = drawingOf({ ...MARKER, vehicleType });
+
+        expect(drawing).toContain(marked);
+        expect(drawing).toContain('<svg');
       });
 
-      it('shows a bus for a vehicle type it does not know, and never the strange text itself', () => {
+      it('draws exactly one pictogram', () => {
+        expect(drawingOf({ ...MARKER, vehicleType: 'tram' })).not.toContain('id="bus"');
+        expect(drawingOf({ ...MARKER, vehicleType: 'bus' })).not.toContain('id="tram"');
+      });
+
+      it('draws a bus for a vehicle type it does not know, and never the strange text itself', () => {
         const hostile = JSON.parse(
           JSON.stringify({ ...MARKER, vehicleType: '<img src=x onerror=alert(1)>' }),
         ) as MapMarker;
-        const page = runPage();
 
-        page.window.setStops?.([hostile]);
-
-        expect(page.stopsLayer.layers[0]?.icon?.html.textContent).toBe(BUS);
+        expect(drawingOf(hostile)).toContain('id="bus"');
+        expect(drawingOf(hostile)).not.toContain('onerror');
       });
 
-      it('is a round badge built from an element, not from HTML text', () => {
-        const page = runPage();
-        page.window.setStops?.([MARKER]);
+      it('is an image from a data address, so the pins need nothing from the internet', () => {
+        const image = pinOf(MARKER)?.html.children.find((child) => child.tag === 'img');
 
-        const icon = page.stopsLayer.layers[0]?.icon;
-
-        expect(icon?.className).toBe('stop-marker');
-        expect(icon?.html.tag).toBe('div');
+        expect(image?.src?.startsWith('data:image/svg+xml')).toBe(true);
+        // Nothing is fetched: the address is the image itself (the svg namespace text is not a link).
+        expect(image?.src?.startsWith('http')).toBe(false);
+        expect(decodeURIComponent(image?.src ?? '')).not.toMatch(/href|url\(/);
+        expect(image?.alt).toBe('');
       });
 
-      it('is centred on the stop and the popup opens above it', () => {
-        const page = runPage();
-        page.window.setStops?.([MARKER]);
+      it('shows the post number in a badge', () => {
+        const badge = pinOf({ ...MARKER, code: '01' })?.html.children.find(
+          (child) => child.tag === 'span',
+        );
 
-        const icon = page.stopsLayer.layers[0]?.icon;
-
-        expect(icon?.iconSize).toEqual([32, 32]);
-        expect(icon?.iconAnchor).toEqual([16, 16]);
-        expect(icon?.popupAnchor).toEqual([0, -16]);
+        expect(badge?.textContent).toBe('01');
+        expect(badge?.className).toBe('stop-code');
       });
 
-      it('gives every stop its own badge', () => {
+      it('shows no badge for a post without a number', () => {
+        const children = pinOf({ ...MARKER, code: null })?.html.children ?? [];
+
+        expect(children.map((child) => child.tag)).toEqual(['img']);
+      });
+
+      it('keeps a number that looks like HTML as plain text', () => {
+        const hostile = '<b onclick="alert(1)">9</b>';
+        const badge = pinOf({ ...MARKER, code: hostile })?.html.children.find(
+          (child) => child.tag === 'span',
+        );
+
+        // createElement fakes throw on innerHTML, so this fails if the script ever uses it.
+        expect(badge?.textContent).toBe(hostile);
+      });
+
+      it('uses its own class, so Leaflet does not draw its white square behind the pin', () => {
+        expect(pinOf(MARKER)?.className).toBe('stop-pin');
+      });
+
+      it('has its tip on the stop and opens the popup above the pin', () => {
+        const icon = pinOf(MARKER);
+
+        expect(icon?.iconSize).toEqual([40, 50]);
+        expect(icon?.iconAnchor).toEqual([20, 50]);
+        expect(icon?.popupAnchor).toEqual([0, -50]);
+      });
+
+      it('gives every stop its own pin', () => {
         const page = runPage();
 
         page.window.setStops?.([MARKER, SECOND_MARKER]);
 
         const [first, second] = page.stopsLayer.layers;
         expect(first?.icon?.html).not.toBe(second?.icon?.html);
-        expect(second?.icon?.html.textContent).toBe(TRAM);
+        expect(drawingOfIcon(second?.icon)).toContain('id="tram"');
       });
+
+      function drawingOfIcon(icon: FakeIconOptions | null | undefined): string {
+        const image = icon?.html.children.find((child) => child.tag === 'img');
+        return decodeURIComponent(
+          (image?.src ?? '').replace('data:image/svg+xml;charset=utf-8,', ''),
+        );
+      }
     });
 
     it('shows the title and two buttons in the popup', () => {
@@ -504,9 +552,9 @@ describe('buildMapHtml', () => {
     expect(html).toContain(MAP_PAGE_SCRIPT);
   });
 
-  it('styles the round stop badge', () => {
-    expect(html).toContain('.stop-marker');
-    expect(html).toContain('border-radius: 50%');
+  it('styles the pin and its number badge', () => {
+    expect(html).toContain('.stop-pin img');
+    expect(html).toContain('.stop-code');
   });
 
   it('fits the phone screen', () => {

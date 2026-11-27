@@ -17,6 +17,7 @@ describe('toMapMarker', () => {
       latitude: 54.356,
       longitude: 18.643,
       vehicleType: null,
+      code: '02',
     });
   });
 
@@ -33,6 +34,23 @@ describe('toMapMarker', () => {
       expect(toMapMarker(stop).vehicleType).toBe(vehicleType);
     },
   );
+
+  it('gives the post number for the badge, and null when the post has none', () => {
+    const numbered = Stop.create({
+      stopId: 9,
+      stopName: 'Oliwa',
+      stopCode: '04',
+      coordinates: Coordinates.create(54.41, 18.57),
+    });
+    const unnumbered = Stop.create({
+      stopId: 10,
+      stopName: 'Oliwa',
+      coordinates: Coordinates.create(54.41, 18.57),
+    });
+
+    expect(toMapMarker(numbered).code).toBe('04');
+    expect(toMapMarker(unnumbered).code).toBeNull();
+  });
 
   it('gives null when the vehicle type of the stop is not known', () => {
     const stop = Stop.create({
@@ -64,6 +82,7 @@ describe('toMapMarker', () => {
     });
 
     expect(Object.keys(toMapMarker(stop)).sort()).toEqual([
+      'code',
       'latitude',
       'longitude',
       'stopId',

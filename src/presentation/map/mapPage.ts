@@ -26,30 +26,42 @@ const DEPARTURES_BUTTON_LABEL = 'Odjazdy';
 
 // The radius of the blue dot that shows the user's position, in pixels.
 const USER_MARKER_RADIUS = 8;
-// The size of the round stop badge on the map, in pixels.
-const MARKER_SIZE = 32;
-// Unicode code points of the bus and the tram symbols (written as numbers to keep this file ASCII).
-const BUS_SYMBOL_CODE_POINT = 0x1f68c;
-const TRAM_SYMBOL_CODE_POINT = 0x1f68b;
+// The stop pin: a rounded square with a pointer at the bottom, drawn as an image so it looks the same
+// on every phone. A white bus or tram on blue, and a dark badge with the post number over its corner.
+const PIN_WIDTH = 40;
+const PIN_HEIGHT = 50;
+const PIN_COLOR = '#2f5fe3';
+const PIN_BODY = `<path d="M6 1H34a5 5 0 0 1 5 5V32a5 5 0 0 1-5 5H24.5L20 47L15.5 37H6a5 5 0 0 1-5-5V6a5 5 0 0 1 5-5Z" fill="${PIN_COLOR}" stroke="#fff" stroke-width="2"/>`;
+const WHEELS =
+  '<rect x="12" y="28" width="4.5" height="4" rx="1"/><rect x="23.5" y="28" width="4.5" height="4" rx="1"/>';
+const BUS_GLYPH = `<g id="bus" fill="#fff"><rect x="10" y="7" width="20" height="22" rx="4"/><rect x="12.5" y="10" width="15" height="8" rx="1.5" fill="${PIN_COLOR}"/><circle cx="15" cy="23.5" r="1.8" fill="${PIN_COLOR}"/><circle cx="25" cy="23.5" r="1.8" fill="${PIN_COLOR}"/>${WHEELS}</g>`;
+const TRAM_GLYPH = `<g id="tram" fill="#fff"><rect x="10" y="10" width="20" height="19" rx="4"/><rect x="12" y="13" width="7" height="7" rx="1" fill="${PIN_COLOR}"/><rect x="21" y="13" width="7" height="7" rx="1" fill="${PIN_COLOR}"/><circle cx="15" cy="24.5" r="1.8" fill="${PIN_COLOR}"/><circle cx="25" cy="24.5" r="1.8" fill="${PIN_COLOR}"/>${WHEELS}<path d="M20 10V6M14 6H26" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>`;
 
-// A stop as the page needs it. The title and the vehicle type are only shown; the id is the only
-// thing sent back.
+// The image as a data address, so the page needs nothing from the internet for its pins.
+function pinImage(glyph: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PIN_WIDTH}" height="${PIN_HEIGHT}" viewBox="0 0 ${PIN_WIDTH} ${PIN_HEIGHT}">${PIN_BODY}${glyph}</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+// A stop post as the page needs it. The title, the vehicle type and the number are only shown;
+// the id is the only thing sent back.
 export interface MapMarker {
   stopId: number;
   title: string;
   latitude: number;
   longitude: number;
   vehicleType: StopVehicleType | null;
+  // The number on the pole ("01"), shown on the pin. null when the post has none.
+  code: string | null;
 }
 
 // Runs inside the WebView, where window, document and L (Leaflet) exist. Kept as a plain function
 // body in a string, because it is not part of the app: it is part of the page.
 // Texts of stops are put in with textContent, never as HTML, so a strange stop name stays text.
 export const MAP_PAGE_SCRIPT = `
-  // The stop badge: a bus for bus stops and for mixed stops, a tram for tram stops. The symbol is
+  // The pin images: a bus for bus stops and for mixed stops, a tram for tram stops. The image is
   // chosen from this fixed pair, so a strange value from outside can never turn into HTML.
-  var BUS_SYMBOL = String.fromCodePoint(${BUS_SYMBOL_CODE_POINT});
-  var TRAM_SYMBOL = String.fromCodePoint(${TRAM_SYMBOL_CODE_POINT});
+  var PIN_IMAGES = { bus: ${JSON.stringify(pinImage(BUS_GLYPH))}, tram: ${JSON.stringify(pinImage(TRAM_GLYPH))} };
 
   function send(message) {
     window.ReactNativeWebView.postMessage(JSON.stringify(message));
@@ -71,15 +83,24 @@ export const MAP_PAGE_SCRIPT = `
     var stopsLayer = L.layerGroup().addTo(map);
     var userLayer = L.layerGroup().addTo(map);
 
-    function makeIcon(vehicleType) {
-      var badge = document.createElement('div');
-      badge.textContent = vehicleType === 'tram' ? TRAM_SYMBOL : BUS_SYMBOL;
+    function makeIcon(vehicleType, code) {
+      var box = document.createElement('div');
+      var image = document.createElement('img');
+      image.src = vehicleType === 'tram' ? PIN_IMAGES.tram : PIN_IMAGES.bus;
+      image.alt = '';
+      box.appendChild(image);
+      if (code) {
+        var label = document.createElement('span');
+        label.className = 'stop-code';
+        label.textContent = code;
+        box.appendChild(label);
+      }
       return L.divIcon({
-        html: badge,
-        className: 'stop-marker',
-        iconSize: [${MARKER_SIZE}, ${MARKER_SIZE}],
-        iconAnchor: [${MARKER_SIZE / 2}, ${MARKER_SIZE / 2}],
-        popupAnchor: [0, -${MARKER_SIZE / 2}]
+        html: box,
+        className: 'stop-pin',
+        iconSize: [${PIN_WIDTH}, ${PIN_HEIGHT}],
+        iconAnchor: [${PIN_WIDTH / 2}, ${PIN_HEIGHT}],
+        popupAnchor: [0, -${PIN_HEIGHT}]
       });
     }
 
@@ -112,7 +133,7 @@ export const MAP_PAGE_SCRIPT = `
         wanted[marker.stopId] = true;
         if (!markersById[marker.stopId]) {
           markersById[marker.stopId] = L.marker([marker.latitude, marker.longitude], {
-            icon: makeIcon(marker.vehicleType)
+            icon: makeIcon(marker.vehicleType, marker.code)
           })
             .bindPopup(makePopup(marker))
             .addTo(stopsLayer);
@@ -164,10 +185,12 @@ export function buildMapHtml(): string {
   <style>
     html, body, #map { height: 100%; margin: 0; padding: 0; }
     button { font-size: 16px; margin: 6px 6px 0 0; padding: 6px 10px; }
-    .stop-marker {
-      display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-      border: 2px solid #1d6fb8; border-radius: 50%; background: #fff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); font-size: 18px; line-height: 1;
+    .stop-pin img { display: block; width: ${PIN_WIDTH}px; height: ${PIN_HEIGHT}px;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+    .stop-code {
+      position: absolute; right: -9px; bottom: 12px; min-width: 22px; box-sizing: border-box;
+      padding: 0 5px; border: 1.5px solid #fff; border-radius: 9px; background: #1b2335;
+      color: #fff; font: 700 12px/17px -apple-system, Roboto, sans-serif; text-align: center;
     }
   </style>
 </head>

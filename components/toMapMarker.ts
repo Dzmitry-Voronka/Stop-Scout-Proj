@@ -11,5 +11,6 @@ export function toMapMarker(stop: Stop): MapMarker {
     latitude: stop.coordinates.latitude,
     longitude: stop.coordinates.longitude,
     vehicleType: stop.vehicleType ?? null,
+    code: stop.stopCode ?? null,
   };
 }
